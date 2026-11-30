@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Gestión de Cursos – Prototipo del TPS</title>
+  <style>
+/* =========================================================
+   Sistema de Gestión de Cursos – estilos del prototipo
+   Paleta cálida: verde bosque, crema y acentos ámbar/terracota
+   ========================================================= */
+:root {
+  --tinta: #1b231f;
+  --texto: #2b332f;
+  --suave: #6b746f;
+  --tenue: #9aa29d;
+  --fondo: #f6f4ef;
+  --tarjeta: #ffffff;
+  --borde: #e8e3d9;
+  --borde-campo: #dcd6ca;
+  --verde: #1f6f50;
+  --verde-osc: #175a40;
+  --verde-claro: #e7f2ec;
+  --menta: #9bd8b6;
+  --ambar: #9a5b06;
+  --ambar-claro: #fbf0dc;
+  --rojo: #b42318;
+  --rojo-claro: #fdecea;
+  --gris-claro: #efece5;
+  --sombra: 0 1px 2px rgba(28, 25, 20, .04), 0 10px 28px -14px rgba(28, 25, 20, .14);
+  --radio: 16px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--texto);
+  background: var(--fondo);
+  -webkit-font-smoothing: antialiased;
+}
+svg.ic { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; }
+
+a, .enlace { color: var(--verde); font-weight: 600; text-decoration: none; cursor: pointer;
+  background: none; border: 0; padding: 0; font: inherit; font-weight: 600; }
+a:hover, .enlace:hover { text-decoration: underline; }
+.enlace.rojo { color: var(--rojo); }
+
+/* ---------- Estructura ---------- */
+.app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+
+.lateral {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column;
+  padding: 22px 14px 18px;
+  background: radial-gradient(120% 60% at 0% 0%, #23402f 0%, transparent 60%), linear-gradient(180deg, #16261f, #1a2c24);
+  color: #c9d4ce;
+}
+.marca { display: flex; align-items: center; gap: 11px; padding: 2px 8px 24px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #b4e3c8, #7fc59f); color: #143024;
+  box-shadow: 0 6px 16px -6px rgba(155, 216, 182, .6);
+}
+.logo svg.ic { width: 22px; height: 22px; stroke-width: 2; }
+.marca strong { display: block; color: #fff; font-size: 15px; line-height: 1.15; letter-spacing: -.01em; }
+.marca small { color: #8ea596; font-size: 11.5px; }
+.menu-titulo { font-size: 10.5px; letter-spacing: .14em; color: #7d9587; padding: 0 12px; margin: 4px 0 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 11px; width: 100%;
+  padding: 10px 12px; margin-bottom: 3px; border: 0; border-radius: 10px;
+  background: none; color: #c9d4ce; font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: rgba(255, 255, 255, .05); color: #fff; }
+.nav-item.activo { background: rgba(155, 216, 182, .14); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--menta); }
+.nav-item.activo svg.ic { color: var(--menta); }
+
+.pie-lateral { margin-top: auto; border-top: 1px solid rgba(255, 255, 255, .08); padding: 14px 6px 0; }
+.quien { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.quien strong { display: block; color: #fff; font-size: 13.5px; line-height: 1.2; }
+.quien small { color: #8ea596; font-size: 12px; }
+.btn-salir {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  padding: 9px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .14);
+  background: transparent; color: #e3ebe6; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn-salir:hover { background: rgba(255, 255, 255, .06); }
+
+.principal { padding: 28px 34px 44px; min-width: 0; }
+.cabecera { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.ceja { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--verde); margin-bottom: 5px; }
+h1 { font-size: 25px; line-height: 1.15; letter-spacing: -.02em; color: var(--tinta); margin: 0; }
+.sub { color: var(--suave); font-size: 14px; margin-top: 5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip-fecha {
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  background: #fff; border: 1px solid var(--borde); border-radius: 999px;
+  padding: 7px 13px; font-size: 12.5px; color: var(--suave);
+}
+.chip-fecha svg.ic { width: 15px; height: 15px; color: var(--verde); }
+
+/* ---------- Tarjetas ---------- */
+.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: 20px; box-shadow: var(--sombra); margin-bottom: 16px; }
+.tarjeta.sin-relleno { padding: 0; overflow: hidden; }
+.tarjeta h3 { font-size: 15.5px; margin: 0 0 12px; color: var(--tinta); letter-spacing: -.01em; }
+.cabeza-tarjeta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.cabeza-tarjeta h3 { margin: 0; }
+.columnas { display: grid; gap: 16px; align-items: start; }
+.columnas.catalogo { grid-template-columns: 1fr 1.08fr; }
+.columnas.dos { grid-template-columns: 1fr 1fr; }
+.columnas.lado { grid-template-columns: 1.75fr 1fr; }
+.columnas.verificar { grid-template-columns: .9fr 1.25fr; }
+.columnas > .tarjeta { margin-bottom: 0; }
+
+.estadisticas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+.estadisticas.cuatro { grid-template-columns: repeat(4, 1fr); }
+.estadistica { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px 18px; box-shadow: var(--sombra); }
+.estadistica .icono { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--verde-claro); color: var(--verde); }
+.estadistica .icono.ambar { background: var(--ambar-claro); color: var(--ambar); }
+.estadistica .icono.terracota { background: #f8e7e2; color: #a2443a; }
+.estadistica .icono.oliva { background: #f1efdc; color: #6f6a21; }
+.estadistica .valor { font-size: 24px; font-weight: 750; color: var(--tinta); line-height: 1.1; letter-spacing: -.02em; }
+.estadistica .etiqueta { font-size: 12.5px; color: var(--suave); }
+
+/* ---------- Tablas ---------- */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: #8a918c; padding: 10px 12px; border-bottom: 1px solid var(--borde); background: #fbfaf7; }
+td { padding: 12px; border-bottom: 1px solid #f0ece4; vertical-align: middle; font-size: 13.8px; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: #fcfbf8; }
+.codigo { font-variant-numeric: tabular-nums; color: var(--suave); font-size: 13px; white-space: nowrap; }
+.acciones { white-space: nowrap; }
+.acciones > * + * { margin-left: 12px; }
+.celda-curso { display: flex; align-items: center; gap: 10px; }
+.celda-curso strong { font-weight: 600; color: var(--tinta); }
+.vacio { text-align: center; color: var(--suave); padding: 26px 12px; }
+
+/* ---------- Etiquetas de estado ---------- */
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 650; white-space: nowrap; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.verde { background: var(--verde-claro); color: var(--verde); }
+.badge.ambar { background: var(--ambar-claro); color: var(--ambar); }
+.badge.rojo { background: var(--rojo-claro); color: var(--rojo); }
+.badge.gris { background: var(--gris-claro); color: #57605b; }
+.badge.ciruela { background: #f3e8f0; color: #7a3f6c; }
+
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 16px; border-radius: 10px; border: 1px solid var(--verde);
+  background: var(--verde); color: #fff; font: inherit; font-size: 13.5px; font-weight: 650;
+  cursor: pointer; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 4px 12px -6px rgba(31, 111, 80, .5);
+  transition: background .15s, transform .05s;
+}
+.btn:hover { background: var(--verde-osc); }
+.btn:active { transform: translateY(1px); }
+.btn svg.ic { width: 16px; height: 16px; }
+.btn.sec { background: #fff; color: var(--tinta); border-color: var(--borde-campo); box-shadow: none; }
+.btn.sec:hover { background: #faf8f3; }
+.btn.peligro { background: var(--rojo); border-color: var(--rojo); box-shadow: 0 4px 12px -6px rgba(180, 35, 24, .5); }
+.btn.peligro:hover { background: #95190f; }
+.btn.suave { background: var(--verde-claro); color: var(--verde); border-color: transparent; box-shadow: none; }
+.btn.chico { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+.btn.grande { padding: 12px 18px; font-size: 14.5px; border-radius: 12px; }
+.btn.bloque { width: 100%; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.botones { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+
+/* ---------- Formularios ---------- */
+.campo { display: flex; flex-direction: column; min-width: 0; }
+.campo label { font-size: 12.5px; font-weight: 600; color: #4a524d; margin-bottom: 6px; }
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=search],
+input[type=tel], select, textarea {
+  width: 100%; font: inherit; font-size: 14px; color: var(--tinta);
+  background: #fff; border: 1px solid var(--borde-campo); border-radius: 10px; padding: 10px 12px;
+  transition: border-color .15s, box-shadow .15s;
+}
+textarea { resize: vertical; min-height: 78px; line-height: 1.5; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(31, 111, 80, .14); }
+.rejilla { display: grid; gap: 14px 14px; margin-bottom: 14px; }
+.rejilla.dos { grid-template-columns: 1fr 1fr; }
+.rejilla.tres { grid-template-columns: repeat(3, 1fr); }
+.rejilla.cuatro { grid-template-columns: repeat(4, 1fr); }
+.col-todo { grid-column: 1 / -1; }
+.buscador { position: relative; }
+.buscador svg.ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--tenue); }
+.buscador input { padding-left: 38px; }
+.filtros { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 12px; align-items: end; }
+.archivo { display: flex; align-items: center; gap: 12px; border: 1.5px dashed var(--borde-campo); border-radius: 12px; padding: 12px 14px; background: #fcfbf8; }
+.archivo input { font-size: 13px; }
+
+/* ---------- Avisos ---------- */
+.aviso { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 13.8px; }
+.aviso svg.ic { margin-top: 1px; }
+.aviso.info { background: var(--verde-claro); color: #1d5a42; }
+.aviso.ambar { background: var(--ambar-claro); color: #7a4704; border: 1px solid #f1dcb5; }
+.aviso.error { background: var(--rojo-claro); color: var(--rojo); }
+.nota { color: var(--suave); font-size: 13px; }
+.implementa {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 20px;
+  font-size: 12px; color: #6b746f; background: var(--gris-claro); border: 1px solid #e4dfd4;
+  padding: 5px 11px; border-radius: 999px;
+}
+.implementa svg.ic { width: 14px; height: 14px; }
+
+/* ---------- Avatares y portadas ---------- */
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+  font-size: 13px; font-weight: 700; color: #fff; background: #8a6d3b; overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar.grande { width: 92px; height: 92px; font-size: 30px; }
+.avatar.chico { width: 28px; height: 28px; font-size: 11px; }
+
+.portada { position: relative; display: grid; place-items: center; color: #fff; border-radius: 14px; overflow: hidden; flex-shrink: 0; }
+.portada::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 85% 15%, rgba(255, 255, 255, .28), transparent 40%), radial-gradient(circle at 10% 100%, rgba(0, 0, 0, .18), transparent 50%); }
+.portada svg.ic { position: relative; z-index: 1; width: 26px; height: 26px; stroke-width: 1.7; }
+.portada.mini { width: 40px; height: 40px; border-radius: 10px; }
+.portada.mini svg.ic { width: 19px; height: 19px; }
+.portada.media { width: 64px; height: 64px; }
+.portada.banner { width: 100%; height: 112px; border-radius: 0; place-items: end start; padding: 16px 20px; }
+.portada.banner svg.ic { position: absolute; right: 22px; top: 22px; width: 64px; height: 64px; opacity: .35; stroke-width: 1.4; }
+.portada.banner .categoria { position: relative; z-index: 1; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  background: rgba(255, 255, 255, .2); padding: 4px 10px; border-radius: 999px; backdrop-filter: blur(4px); }
+.cat-ofimatica { background: linear-gradient(135deg, #2f8a63, #1b5a41); }
+.cat-programacion { background: linear-gradient(135deg, #e39f45, #b5631c); }
+.cat-habilidades { background: linear-gradient(135deg, #d46d5f, #9f4236); }
+.cat-diseno { background: linear-gradient(135deg, #a8689a, #6f4262); }
+.cat-finanzas { background: linear-gradient(135deg, #a49c3d, #6c6720); }
+.cat-datos { background: linear-gradient(135deg, #6c8b52, #3e5a2e); }
+
+/* ---------- Catálogo (W03) ---------- */
+.curso-item {
+  display: flex; gap: 14px; align-items: center; padding: 14px; margin-bottom: 12px;
+  background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra);
+  cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.curso-item:hover { border-color: #cfe3d7; transform: translateY(-1px); }
+.curso-item.seleccionado { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(31, 111, 80, .12), var(--sombra); }
+.curso-item .cuerpo { flex: 1; min-width: 0; }
+.curso-titulo { font-weight: 700; font-size: 15px; color: var(--tinta); letter-spacing: -.01em; margin-bottom: 2px; }
+.curso-meta { font-size: 12.5px; color: var(--suave); }
+.curso-pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; font-size: 12.5px; }
+.precio { font-weight: 750; color: var(--tinta); }
+.cupos-texto { font-weight: 600; color: var(--verde); }
+.cupos-texto.pocos { color: var(--ambar); }
+.cupos-texto.lleno { color: var(--rojo); }
+.barra { height: 6px; background: #eeeae2; border-radius: 99px; overflow: hidden; }
+.barra > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2f8a63, #1f6f50); }
+.barra.pocos > span { background: linear-gradient(90deg, #e3a44d, #c47a12); }
+.barra.lleno > span { background: linear-gradient(90deg, #d46d5f, #b42318); }
+.curso-item .barra { margin-top: 7px; }
+
+.detalle-curso .contenido { padding: 20px 22px 22px; }
+.detalle-curso h2 { font-size: 21px; letter-spacing: -.02em; margin: 0 0 6px; color: var(--tinta); }
+.instructor-linea { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--suave); }
+.verificado { display: inline-flex; align-items: center; gap: 4px; color: var(--verde); font-weight: 650; }
+.verificado svg.ic { width: 15px; height: 15px; }
+.datos-curso { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+.dato { background: #faf8f3; border: 1px solid #efebe2; border-radius: 12px; padding: 10px 12px; }
+.dato .eti { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--suave); }
+.dato .eti svg.ic { width: 14px; height: 14px; }
+.dato strong { display: block; font-size: 14px; color: var(--tinta); margin-top: 2px; }
+.cupos-caja { border: 1px solid #efebe2; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+.cupos-caja .fila { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 13px; }
+.cupos-caja .fila strong { font-size: 15px; color: var(--tinta); }
+.temario { list-style: none; padding: 0; margin: 8px 0 18px; }
+.temario li { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px dashed #ece7dd; font-size: 13.8px; }
+.temario li:last-child { border-bottom: 0; }
+.temario .num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 700;
+  background: var(--verde-claro); color: var(--verde); flex-shrink: 0; }
+.etiqueta-seccion { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a918c; }
+
+/* ---------- Pago (W04) ---------- */
+.metodos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0 14px; }
+.metodo { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1.5px solid var(--borde); border-radius: 14px; cursor: pointer; background: #fff; }
+.metodo input { position: absolute; opacity: 0; pointer-events: none; }
+.metodo .icono { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--gris-claro); color: var(--texto); }
+.metodo strong { font-size: 13.8px; color: var(--tinta); }
+.metodo small { color: var(--suave); font-size: 12px; }
+.metodo.activo { border-color: var(--verde); background: #fbfdfb; box-shadow: 0 0 0 3px rgba(31, 111, 80, .1); }
+.metodo.activo .icono { background: var(--verde); color: #fff; }
+.metodo.activo::after { content: ""; position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/11px no-repeat; }
+.resumen .linea { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13.8px; border-bottom: 1px dashed #ece7dd; }
+.resumen .linea span:first-child { color: var(--suave); }
+.resumen .total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; }
+.resumen .total strong { font-size: 26px; letter-spacing: -.02em; color: var(--tinta); }
+
+/* ---------- Comprobante ---------- */
+.exito-icono { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--verde-claro); color: var(--verde); margin-bottom: 12px; }
+.exito-icono svg.ic { width: 28px; height: 28px; stroke-width: 2.4; }
+.ticket { background: #faf8f3; border: 1px solid #efebe2; border-radius: 14px; padding: 6px 16px; margin: 14px 0 6px; }
+.ticket .linea { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed #e4ded2; font-size: 13.5px; }
+.ticket .linea:last-child { border-bottom: 0; }
+.ticket .linea span:first-child { color: var(--suave); }
+.ticket .linea strong { color: var(--tinta); text-align: right; }
+
+/* ---------- Verificación (W11) ---------- */
+.solicitud { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; cursor: pointer; border: 1px solid transparent; margin-bottom: 6px; }
+.solicitud:hover { background: #faf8f3; }
+.solicitud.seleccionada { background: var(--verde-claro); border-color: #cfe3d7; }
+.solicitud .cuerpo { flex: 1; min-width: 0; }
+.solicitud strong { display: block; font-size: 14px; color: var(--tinta); }
+.solicitud small { color: var(--suave); font-size: 12px; }
+.perfil-cabeza { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.perfil-cabeza h2 { font-size: 20px; margin: 0; letter-spacing: -.02em; color: var(--tinta); }
+.docs { display: grid; gap: 8px; margin: 8px 0 16px; }
+.doc { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 12px; background: #fcfbf8; cursor: pointer; }
+.doc:hover { border-color: #cfe3d7; }
+.doc .tipo { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: #f8e7e2; color: #a2443a; font-size: 10px; font-weight: 800; }
+.doc strong { font-size: 13.5px; color: var(--tinta); }
+.doc small { display: block; color: var(--suave); font-size: 11.5px; }
+.doc .abrir { margin-left: auto; color: var(--suave); }
+.info-fila { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--suave); margin-bottom: 10px; }
+.info-fila span { display: inline-flex; align-items: center; gap: 6px; }
+.info-fila svg.ic { width: 15px; height: 15px; }
+
+/* ---------- Inscritos (W10) ---------- */
+.progreso { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+.progreso .barra { flex: 1; }
+.progreso span { font-size: 12.5px; font-weight: 650; color: var(--tinta); width: 38px; text-align: right; }
+.aprobados { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 4px; }
+.persona { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--verde-claro); color: #1d5a42; font-size: 13px; font-weight: 600; }
+
+/* ---------- Reporte (W12) ---------- */
+.ocupacion { display: grid; grid-template-columns: 230px 1fr 64px; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px dashed #ece7dd; font-size: 13.5px; }
+.ocupacion:last-child { border-bottom: 0; }
+.ocupacion .nombre { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--tinta); }
+.ocupacion .barra { height: 10px; }
+.ocupacion .cifra { text-align: right; font-weight: 700; color: var(--tinta); font-variant-numeric: tabular-nums; }
+
+/* ---------- Perfil (W02) ---------- */
+.perfil-grid { display: grid; grid-template-columns: 200px 1fr; gap: 28px; }
+.foto-col { text-align: center; border-right: 1px solid #f0ece4; padding-right: 24px; }
+.foto-col .avatar { margin: 4px auto 12px; box-shadow: 0 0 0 5px #fff, 0 0 0 6px var(--borde); }
+.foto-col strong { display: block; color: var(--tinta); font-size: 15px; }
+.foto-col small { color: var(--suave); }
+
+/* ---------- Inicio de sesión (W01) ---------- */
+.acceso { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
+.acceso-arte {
+  position: relative; overflow: hidden; color: #e8f1ec; padding: 44px 48px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: radial-gradient(70% 60% at 100% 0%, rgba(155, 216, 182, .22), transparent 60%),
+              radial-gradient(60% 50% at 0% 100%, rgba(228, 164, 77, .18), transparent 60%),
+              linear-gradient(160deg, #18302a, #12231c);
+}
+.acceso-arte::before, .acceso-arte::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .07); }
+.acceso-arte::before { width: 420px; height: 420px; right: -140px; top: 120px; }
+.acceso-arte::after { width: 260px; height: 260px; right: -60px; top: 200px; }
+.acceso-arte .marca { padding: 0; }
+.acceso-arte h2 { font-size: 34px; line-height: 1.12; letter-spacing: -.025em; color: #fff; margin: 0 0 14px; max-width: 420px; }
+.acceso-arte p { color: #b8c9bf; font-size: 15px; max-width: 400px; margin: 0 0 24px; }
+.ventajas { display: grid; gap: 12px; }
+.ventaja { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #dbe7e0; }
+.ventaja .icono { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: var(--menta); }
+.cifras { display: flex; gap: 34px; position: relative; z-index: 1; }
+.cifras strong { display: block; font-size: 24px; color: #fff; letter-spacing: -.02em; }
+.cifras small { color: #9fb5a8; font-size: 12.5px; }
+.acceso-form { display: grid; place-items: center; padding: 40px; }
+.caja-acceso { width: 100%; max-width: 380px; }
+.caja-acceso h1 { font-size: 27px; }
+.caja-acceso .campo { margin-bottom: 14px; }
+.separador { display: flex; align-items: center; gap: 10px; color: var(--tenue); font-size: 12px; margin: 22px 0 12px; }
+.separador::before, .separador::after { content: ""; flex: 1; height: 1px; background: var(--borde); }
+.demos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.demo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 12px; border: 1px solid var(--borde);
+  background: #fff; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--tinta); cursor: pointer; }
+.demo:hover { border-color: #cfe3d7; background: #fbfdfb; }
+.demo svg.ic { color: var(--verde); }
+
+/* ---------- Modal y notificaciones ---------- */
+.fondo-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px;
+  background: rgba(22, 31, 27, .40); }
+.modal { width: 440px; max-width: 100%; background: #fff; border-radius: 20px; padding: 26px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .35); }
+.modal h2 { font-size: 21px; letter-spacing: -.02em; margin: 0 0 6px; color: var(--tinta); }
+.modal p { margin: 8px 0; }
+.modal .campo { margin-bottom: 12px; }
+
+.notificaciones { position: fixed; right: 22px; bottom: 22px; z-index: 60; display: flex; flex-direction: column; gap: 10px; }
+.toast { display: flex; align-items: flex-start; gap: 10px; max-width: 380px; padding: 12px 16px; border-radius: 12px;
+  background: #1b231f; color: #f1f5f2; font-size: 13.5px; box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .4);
+  animation: entrar .2s ease-out; }
+.toast svg.ic { width: 17px; height: 17px; margin-top: 1px; }
+.toast.exito svg.ic { color: var(--menta); }
+.toast.error { background: #7f1d16; }
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media print {
+  .lateral, .notificaciones, .botones, .implementa { display: none !important; }
+  .app { display: block; }
+}
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+/* =========================================================
+   Sistema de Gestión de Cursos – Prototipo navegable del TPS
+   datos.js: datos de ejemplo (simulan la base de datos).
+   Formatos del diccionario de datos: CUR-000, INS-AAAA-0000,
+   PAG-AAAA-0000, INSTR-000 y fechas AAAA-MM-DD.
+   ========================================================= */
+
+// Fecha "de hoy" simulada para que el prototipo sea reproducible
+const HOY = '2026-11-23';
+
+const BD = {
+  usuarios: [
+    { id: 1, nombre: 'Valeria', apellido: 'Choque', correo: 'valeria.choque@correo.com', contrasena: 'valeria1',
+      rol: 'Estudiante', telefono: '76543210', direccion: 'Av. 6 de Agosto, La Paz', foto: null },
+    { id: 2, titulo: 'Ing.', nombre: 'Rodrigo', apellido: 'Mamani', correo: 'rodrigo.mamani@correo.com', contrasena: 'rodrigo1',
+      rol: 'Instructor', codigo: 'INSTR-007', especialidad: 'Ingeniería de Sistemas', verificacion: 'Validado',
+      telefono: '71122334', direccion: 'Calle Comercio 820, La Paz', foto: null },
+    { id: 3, titulo: 'Lic.', nombre: 'Sandra', apellido: 'Flores', correo: 'sandra.flores@correo.com', contrasena: 'sandra12',
+      rol: 'Instructor', codigo: 'INSTR-009', especialidad: 'Comunicación', verificacion: 'Validado',
+      telefono: '72233445', direccion: 'Sopocachi, La Paz', foto: null },
+    { id: 4, titulo: 'Ing.', nombre: 'Paola', apellido: 'Gutiérrez', correo: 'paola.gutierrez@correo.com', contrasena: 'paola123',
+      rol: 'Instructor', codigo: 'INSTR-014', especialidad: 'Ciencia de datos', verificacion: 'Pendiente',
+      solicitud: '2026-11-21', documentos: ['Titulo_Ingenieria.pdf', 'Diplomado_Analitica.pdf'],
+      telefono: '73344556', direccion: 'Miraflores, La Paz', foto: null },
+    { id: 5, titulo: 'Lic.', nombre: 'Jorge', apellido: 'Apaza', correo: 'jorge.apaza@correo.com', contrasena: 'jorge123',
+      rol: 'Instructor', codigo: 'INSTR-015', especialidad: 'Marketing digital', verificacion: 'Pendiente',
+      solicitud: '2026-11-22', documentos: ['Titulo_Licenciatura.pdf'],
+      telefono: '74455667', direccion: 'El Alto', foto: null },
+    { id: 6, nombre: 'Administrador', apellido: '', correo: 'admin@cursos.bo', contrasena: 'admin123', rol: 'Administrador' },
+    { id: 7, nombre: 'Diego', apellido: 'Ramos', correo: 'diego.ramos@correo.com', contrasena: 'diego123', rol: 'Estudiante' },
+    { id: 8, nombre: 'Lucía', apellido: 'Poma', correo: 'lucia.poma@correo.com', contrasena: 'lucia123', rol: 'Estudiante' },
+    { id: 9, nombre: 'Marco', apellido: 'Ticona', correo: 'marco.ticona@correo.com', contrasena: 'marco123', rol: 'Estudiante' },
+    { id: 10, nombre: 'Andrea', apellido: 'Vargas', correo: 'andrea.vargas@correo.com', contrasena: 'andrea12', rol: 'Estudiante' }
+  ],
+
+  // ocupados = cupos tomados (inscripciones pendientes y confirmadas)
+  cursos: [
+    { codigo: 'CUR-001', titulo: 'Excel avanzado para la gestión', instructorId: 2, categoria: 'Ofimática', precio: 250,
+      horas: 24, inicio: '2026-12-07', fin: '2026-12-18', cupo: 30, ocupados: 28, estado: 'Publicado',
+      descripcion: 'Tablas dinámicas, funciones de búsqueda y tableros para la toma de decisiones.',
+      temario: ['Funciones lógicas y de búsqueda', 'Tablas dinámicas', 'Tableros de control'] },
+    { codigo: 'CUR-002', titulo: 'Python desde cero', instructorId: 2, categoria: 'Programación', precio: 300,
+      horas: 30, inicio: '2026-12-01', fin: '2026-12-19', cupo: 25, ocupados: 25, estado: 'Publicado',
+      descripcion: 'Fundamentos de programación con ejercicios prácticos.',
+      temario: ['Variables y tipos de datos', 'Condicionales y bucles', 'Funciones y listas'] },
+    { codigo: 'CUR-003', titulo: 'Oratoria y presentaciones efectivas', instructorId: 3, categoria: 'Habilidades blandas', precio: 180,
+      horas: 12, inicio: '2026-12-10', fin: '2026-12-14', cupo: 20, ocupados: 12, estado: 'Publicado',
+      descripcion: 'Técnicas para hablar en público con seguridad y claridad.',
+      temario: ['Manejo de la voz', 'Estructura del discurso'] },
+    { codigo: 'CUR-004', titulo: 'Diseño UX/UI básico', instructorId: 2, categoria: 'Diseño', precio: 200,
+      horas: 16, inicio: '2027-01-11', fin: '2027-01-22', cupo: 20, ocupados: 0, estado: 'En revisión',
+      descripcion: 'Principios de experiencia de usuario y prototipado.',
+      temario: ['Investigación de usuarios', 'Wireframes y prototipos'] },
+    { codigo: 'CUR-005', titulo: 'Contabilidad para emprendedores', instructorId: 2, categoria: 'Finanzas', precio: 150,
+      horas: 20, inicio: '2027-01-05', fin: '2027-01-02', cupo: 25, ocupados: 0, estado: 'Rechazado',
+      observaciones: 'La fecha de fin es anterior a la de inicio y falta el temario.',
+      descripcion: 'Registro contable básico para pequeños negocios.',
+      temario: [] }
+  ],
+
+  inscripciones: [
+    { codigo: 'INS-2026-0096', estudianteId: 7, cursoId: 'CUR-001', fecha: '2026-11-15', estado: 'Confirmada', resultado: 'Aprobado', progreso: 95 },
+    { codigo: 'INS-2026-0097', estudianteId: 8, cursoId: 'CUR-001', fecha: '2026-11-16', estado: 'Confirmada', resultado: 'Aprobado', progreso: 90 },
+    { codigo: 'INS-2026-0098', estudianteId: 9, cursoId: 'CUR-001', fecha: '2026-11-17', estado: 'Confirmada', resultado: 'Reprobado', progreso: 60 },
+    { codigo: 'INS-2026-0099', estudianteId: 10, cursoId: 'CUR-001', fecha: '2026-11-19', estado: 'Pendiente', resultado: null, progreso: 0 },
+    { codigo: 'INS-2026-0101', estudianteId: 1, cursoId: 'CUR-001', fecha: '2026-11-20', estado: 'Confirmada', resultado: 'Aprobado', progreso: 100 },
+    { codigo: 'INS-2026-0102', estudianteId: 1, cursoId: 'CUR-003', fecha: '2026-11-23', estado: 'Pendiente', resultado: null, progreso: 0 }
+  ],
+
+  pagos: [
+    { codigo: 'PAG-2026-0090', inscripcionId: 'INS-2026-0101', fecha: '2026-11-20', metodo: 'QR', monto: 250, estado: 'Aprobado' }
+  ],
+
+  categorias: ['Ofimática', 'Programación', 'Habilidades blandas', 'Diseño', 'Finanzas', 'Ciencia de datos']
+};
+
+  </script>
+  <script>
+/* =========================================================
+   Sistema de Gestión de Cursos – Prototipo navegable del TPS
+   app.js: las doce pantallas (W01–W12), navegación y reglas.
+   Reglas validadas: cupo disponible, una inscripción por curso,
+   cancelación antes del inicio, pago aprobado antes del
+   comprobante, motivo obligatorio al rechazar, fechas y precio
+   del curso, reembolso solo de inscripciones canceladas y
+   fotografía en JPG o PNG.
+   ========================================================= */
+'use strict';
+
+const app = document.getElementById('app');
+const zonaAvisos = document.createElement('div');
+zonaAvisos.className = 'notificaciones';
+document.body.appendChild(zonaAvisos);
+
+/* ---------------------------------------------------------
+   Íconos (trazos SVG)
+   --------------------------------------------------------- */
+const TRAZOS = {
+  gorro: '<path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9v5"/>',
+  libro: '<path d="M4 19V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/><path d="M8 7h7M8 11h5"/>',
+  tarjeta: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+  usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+  lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/>',
+  mas: '<path d="M12 5v14M5 12h14"/>',
+  usuarios: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6c2 .6 3.5 2.4 3.5 5.4"/>',
+  escudo: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+  grafico: '<path d="M3.5 20.5h17"/><rect x="5.5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6.5" width="3" height="11.5" rx="1"/><rect x="15.5" y="3.5" width="3" height="14.5" rx="1"/>',
+  salir: '<path d="M14.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5"/><path d="m10 16.5 4.5-4.5L10 7.5"/><path d="M14.5 12H4"/>',
+  calendario: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  equis: '<path d="M6 6l12 12M18 6 6 18"/>',
+  archivo: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM19.5 14v.01M14 20.5h.01M17.5 20.5h3v-3"/>',
+  banco: '<path d="M3 10 12 4.5 21 10"/><path d="M5.5 10v8M10 10v8M14 10v8M18.5 10v8M3 20.5h18"/>',
+  lupa: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  descarga: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
+  premio: '<circle cx="12" cy="9" r="5.5"/><path d="M8.8 13.6 7.5 21l4.5-2.6 4.5 2.6-1.3-7.4"/>',
+  moneda: '<circle cx="12" cy="12" r="9"/><path d="M14.8 9.4c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.6 2.8 1.9 2.8.8 2.8 2-1.2 2.1-2.8 2.1c-1.3 0-2.4-.5-2.9-1.5M12 6v2M12 16v2"/>',
+  alerta: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.01"/>',
+  codigo: '<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4"/>',
+  tabla: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 4v16"/>',
+  microfono: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  pluma: '<path d="m12 19 7-7 3 3-7 7z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18z"/><circle cx="11" cy="11" r="2"/>',
+  correo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/>',
+  telefono: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  ojo: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  enviar: '<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>',
+  editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'
+};
+const ic = (nombre) => `<svg class="ic" viewBox="0 0 24 24">${TRAZOS[nombre] || ''}</svg>`;
+
+const CATEGORIA = {
+  'Ofimática': ['cat-ofimatica', 'tabla'], 'Programación': ['cat-programacion', 'codigo'],
+  'Habilidades blandas': ['cat-habilidades', 'microfono'], 'Diseño': ['cat-diseno', 'pluma'],
+  'Finanzas': ['cat-finanzas', 'moneda'], 'Ciencia de datos': ['cat-datos', 'grafico']
+};
+const portada = (curso, tamano) => {
+  const [clase, icono] = CATEGORIA[curso.categoria] || ['cat-ofimatica', 'libro'];
+  const etiqueta = tamano === 'banner' ? `<span class="categoria">${esc(curso.categoria)}</span>` : '';
+  return `<div class="portada ${tamano} ${clase}">${ic(icono)}${etiqueta}</div>`;
+};
+
+/* ---------------------------------------------------------
+   Estado de la interfaz
+   --------------------------------------------------------- */
+const CURSO_INICIAL = {
+  titulo: 'Power BI para principiantes', descripcion: 'Introducción al análisis de datos con tableros interactivos.',
+  categoria: 'Ofimática', precio: '220', horas: '18', cupo: '25', inicio: '2027-01-18', fin: '2027-01-29',
+  contenido: 'Tema 1: Conexión a datos — guía PDF\nTema 2: Visualizaciones — video', editando: null
+};
+
+const estado = {
+  usuario: null,
+  pantalla: 'login',
+  modal: null,
+  errores: {},
+  login: { correo: 'valeria.choque@correo.com', contrasena: 'valeria1' },
+  catalogo: { texto: '', categoria: 'Todas', aplicado: false, seleccion: 'CUR-003' },
+  pago: { inscripcionId: 'INS-2026-0102', metodo: 'QR' },
+  fotoPendiente: null,
+  cursoForm: { ...CURSO_INICIAL },
+  corregir: { cursoId: 'CUR-005', inicio: '2027-01-05', fin: '2027-01-16',
+    temario: 'Tema 1: Registro de ingresos y gastos\nTema 2: Flujo de caja\nTema 3: Obligaciones tributarias básicas' },
+  inscritos: { cursoId: 'CUR-001' },
+  verificar: { seleccion: 4, motivo: '' },
+  reporte: { curso: 'Todos', desde: '2026-11-01', hasta: '2026-11-30' }
+};
+
+/* ---------------------------------------------------------
+   Utilidades
+   --------------------------------------------------------- */
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const fecha = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaCorta = (iso) => `${Number(iso.slice(8))} ${MESES[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+function rangoFechas(a, b) {
+  if (a.slice(0, 7) === b.slice(0, 7)) return `${Number(a.slice(8))}–${fechaCorta(b)}`;
+  return `${fecha(a).slice(0, 5)} – ${fecha(b)}`;
+}
+const bs = (n) => 'Bs ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const numero = (codigo) => parseInt(String(codigo).split('-').pop(), 10) || 0;
+const siguiente = (lista, prefijo, ancho) =>
+  prefijo + String(Math.max(0, ...lista.map((x) => numero(x.codigo))) + 1).padStart(ancho, '0');
+
+const usuarioPorId = (id) => BD.usuarios.find((u) => u.id === id);
+const cursoPorCodigo = (c) => BD.cursos.find((x) => x.codigo === c);
+const inscripcionPorCodigo = (c) => BD.inscripciones.find((x) => x.codigo === c);
+const nombreDe = (u) => (u ? [u.titulo, u.nombre, u.apellido].filter(Boolean).join(' ') : '');
+const instructorDe = (curso) => usuarioPorId(curso.instructorId);
+const libres = (c) => c.cupo - c.ocupados;
+const ACTIVAS = ['Pendiente', 'Confirmada'];
+
+const COLORES_AVATAR = ['#8a6d3b', '#a2443a', '#1f6f50', '#6f4262', '#6c6720', '#b5631c', '#3e5a2e'];
+function avatar(u, clase = '') {
+  if (u.foto) return `<div class="avatar ${clase}"><img src="${u.foto}" alt=""></div>`;
+  const ini = ((u.nombre || '?').charAt(0) + (u.apellido || '').charAt(0)).toUpperCase();
+  return `<div class="avatar ${clase}" style="background:${COLORES_AVATAR[u.id % COLORES_AVATAR.length]}">${esc(ini)}</div>`;
+}
+
+function barraCupo(c) {
+  const lleno = libres(c) <= 0;
+  const pocos = !lleno && libres(c) <= 3;
+  return `<div class="barra${lleno ? ' lleno' : pocos ? ' pocos' : ''}"><span style="width:${Math.min(100, (c.ocupados / c.cupo) * 100)}%"></span></div>`;
+}
+function textoCupo(c) {
+  const n = libres(c);
+  if (n <= 0) return '<span class="cupos-texto lleno">Lleno</span>';
+  return `<span class="cupos-texto${n <= 3 ? ' pocos' : ''}">${n} cupo${n === 1 ? '' : 's'} libre${n === 1 ? '' : 's'}</span>`;
+}
+
+const CLASE_ESTADO = {
+  'Confirmada': 'verde', 'Publicado': 'verde', 'Validado': 'verde', 'Aprobado': 'verde', 'Completo': 'verde',
+  'Pendiente': 'ambar', 'En revisión': 'ambar',
+  'Rechazado': 'rojo', 'Reprobado': 'rojo', 'Cancelada': 'gris', 'Reembolsado': 'ciruela'
+};
+const etiqueta = (t) => `<span class="badge ${CLASE_ESTADO[t] || 'gris'}">${esc(t)}</span>`;
+const opciones = (lista, valor) => lista.map((v) => `<option${v === valor ? ' selected' : ''}>${esc(v)}</option>`).join('');
+const implementa = (t) => `<span class="implementa">${ic('codigo')}${esc(t)}</span>`;
+const cajaError = (p) => (estado.errores[p] ? `<div class="aviso error">${ic('alerta')}<span>${esc(estado.errores[p])}</span></div>` : '');
+
+function aviso(mensaje, tipo = '') {
+  const t = document.createElement('div');
+  t.className = `toast ${tipo}`;
+  t.innerHTML = ic(tipo === 'error' ? 'alerta' : 'check') + `<span>${esc(mensaje)}</span>`;
+  zonaAvisos.appendChild(t);
+  setTimeout(() => t.remove(), 4200);
+}
+// Simula el correo que envía el sistema
+const notificar = (usuario, mensaje) => console.info(`[Correo a ${usuario.correo}] ${mensaje}`);
+
+function mostrarError(p, mensaje) {
+  estado.errores[p] = mensaje;
+  render();
+}
+
+/* ---------------------------------------------------------
+   Navegación y estructura
+   --------------------------------------------------------- */
+const MENUS = {
+  Estudiante: [['e-catalogo', 'Catálogo de cursos', 'libro'], ['e-miscursos', 'Mis cursos', 'gorro'],
+               ['e-pagos', 'Mis pagos', 'tarjeta'], ['perfil', 'Mi perfil', 'usuario']],
+  Instructor: [['i-cursos', 'Mis cursos', 'lista'], ['i-crear', 'Crear curso', 'mas'],
+               ['i-inscritos', 'Inscritos y certificados', 'usuarios'], ['perfil', 'Mi perfil', 'usuario']],
+  Administrador: [['a-verificar', 'Verificar instructores', 'escudo'], ['a-reporte', 'Reporte de inscripciones', 'grafico']]
+};
+const MENU_DE = { 'e-pago': 'e-miscursos', 'i-corregir': 'i-cursos' };
+const INICIO = { Estudiante: 'e-catalogo', Instructor: 'i-cursos', Administrador: 'a-verificar' };
+
+function ir(p) {
+  estado.pantalla = p;
+  estado.errores = {};
+  estado.modal = null;
+  estado.fotoPendiente = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function lateral() {
+  const u = estado.usuario;
+  const activo = MENU_DE[estado.pantalla] || estado.pantalla;
+  const items = MENUS[u.rol].map(([id, texto, icono]) =>
+    `<button class="nav-item${activo === id ? ' activo' : ''}" data-accion="ir" data-p="${id}">${ic(icono)}${texto}</button>`).join('');
+  let rol = u.rol;
+  if (u.rol === 'Instructor') rol = `Instructor (${u.verificacion.toLowerCase()})`;
+  return `<aside class="lateral">
+    <div class="marca"><div class="logo">${ic('gorro')}</div>
+      <div><strong>Gestión de Cursos</strong><small>Educación continua</small></div></div>
+    <div class="menu-titulo">MENÚ</div>
+    <nav>${items}</nav>
+    <div class="pie-lateral">
+      <div class="quien">${avatar(u)}<div><strong>${esc(u.rol === 'Administrador' ? 'Administrador' : nombreDe(u))}</strong><small>${esc(rol)}</small></div></div>
+      <button class="btn-salir" data-accion="salir">${ic('salir')}Cerrar sesión</button>
+    </div>
+  </aside>`;
+}
+
+function cabecera(ceja, titulo, sub = '') {
+  return `<div class="cabecera"><div><div class="ceja">${ceja}</div><h1>${titulo}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>
+    <span class="chip-fecha">${ic('calendario')}Hoy · ${fechaCorta(HOY)}</span></div>`;
+}
+
+function render() {
+  let html = estado.usuario
+    ? `<div class="app">${lateral()}<main class="principal">${VISTAS[estado.pantalla]()}</main></div>`
+    : vistaLogin();
+  if (estado.modal) {
+    html += `<div class="fondo-modal" data-fondo-modal><div class="modal" role="dialog">${estado.modal.contenido()}</div></div>`;
+  }
+  app.innerHTML = html;
+}
+function abrirModal(contenido, extra = {}) {
+  estado.modal = { contenido, error: '', ...extra };
+  render();
+}
+function cerrarModal() {
+  estado.modal = null;
+  render();
+}
+const errorModal = () => (estado.modal?.error ? `<div class="aviso error">${ic('alerta')}<span>${esc(estado.modal.error)}</span></div>` : '');
+function mostrarErrorModal(m) {
+  estado.modal.error = m;
+  render();
+}
+
+/* =========================================================
+   W01 – Iniciar sesión (CU-11)
+   ========================================================= */
+function vistaLogin() {
+  const f = estado.login;
+  return `<div class="acceso">
+    <section class="acceso-arte">
+      <div class="marca"><div class="logo">${ic('gorro')}</div>
+        <div><strong>Gestión de Cursos</strong><small>Educación continua</small></div></div>
+      <div style="position:relative;z-index:1">
+        <h2>Aprende con instructores verificados</h2>
+        <p>Inscríbete en línea, mira los cupos en tiempo real, paga sin salir de casa y recibe tu certificado al terminar.</p>
+        <div class="ventajas">
+          <div class="ventaja"><span class="icono">${ic('escudo')}</span>Títulos revisados por la administración</div>
+          <div class="ventaja"><span class="icono">${ic('usuarios')}</span>Cupos controlados: sin sobreinscripción</div>
+          <div class="ventaja"><span class="icono">${ic('premio')}</span>Comprobantes y certificados digitales</div>
+        </div>
+      </div>
+      <div class="cifras">
+        <div><strong>${BD.cursos.filter((c) => c.estado === 'Publicado').length}</strong><small>cursos abiertos</small></div>
+        <div><strong>${BD.usuarios.filter((u) => u.rol === 'Instructor' && u.verificacion === 'Validado').length}</strong><small>instructores validados</small></div>
+        <div><strong>${BD.cursos.reduce((s, c) => s + (c.estado === 'Publicado' ? c.ocupados : 0), 0)}</strong><small>estudiantes inscritos</small></div>
+      </div>
+    </section>
+    <section class="acceso-form"><div class="caja-acceso">
+      <div class="ceja">Bienvenido</div>
+      <h1>Iniciar sesión</h1>
+      <p class="nota" style="margin:6px 0 22px;font-size:14px">Sistema de Gestión de Cursos</p>
+      <form data-form="login" novalidate>
+        ${cajaError('login')}
+        <div class="campo"><label for="correo">Correo electrónico</label>
+          <input id="correo" type="email" name="correo" value="${esc(f.correo)}" autocomplete="username"></div>
+        <div class="campo"><label for="clave">Contraseña</label>
+          <input id="clave" type="password" name="contrasena" value="${esc(f.contrasena)}" autocomplete="current-password"></div>
+        <button class="btn grande bloque" type="submit" style="margin-top:6px">Ingresar</button>
+      </form>
+      <p class="nota" style="text-align:center;margin:16px 0 0;font-size:13.5px">¿No tiene cuenta?
+        <a data-accion="registro">Registrarse como estudiante o instructor</a></p>
+      <div class="separador">Acceso de demostración</div>
+      <div class="demos">
+        <button class="demo" data-accion="demo" data-id="1">${ic('gorro')}Estudiante</button>
+        <button class="demo" data-accion="demo" data-id="2">${ic('libro')}Instructor</button>
+        <button class="demo" data-accion="demo" data-id="6">${ic('escudo')}Administrador</button>
+      </div>
+      <div style="text-align:center">${implementa('Implementa: CU-11 Iniciar Sesión y Editar Perfil')}</div>
+    </div></section>
+  </div>`;
+}
+
+/* =========================================================
+   W02 – Mi perfil (CU-11)
+   ========================================================= */
+function vistaPerfil() {
+  const u = estado.usuario;
+  const vista = estado.fotoPendiente ? { ...u, foto: estado.fotoPendiente.datos } : u;
+  return `${cabecera(u.rol, 'Mi perfil', 'Datos de contacto y fotografía')}
+    ${cajaError('perfil')}
+    <div class="tarjeta"><form data-form="perfil" novalidate><div class="perfil-grid">
+      <div class="foto-col">
+        ${avatar(vista, 'grande')}
+        <strong>${esc(nombreDe(u))}</strong><small>${esc(u.correo)}</small>
+        ${u.rol === 'Instructor' ? `<div style="margin-top:10px">${etiqueta(u.verificacion)}</div>` : ''}
+      </div>
+      <div>
+        <div class="rejilla dos">
+          <div class="campo"><label>Nombre</label><input type="text" name="nombre" value="${esc(u.nombre)}"></div>
+          <div class="campo"><label>Apellido</label><input type="text" name="apellido" value="${esc(u.apellido)}"></div>
+          <div class="campo"><label>Teléfono</label><input type="tel" name="telefono" value="${esc(u.telefono)}"></div>
+          <div class="campo"><label>Dirección</label><input type="text" name="direccion" value="${esc(u.direccion)}"></div>
+          <div class="campo col-todo"><label>Fotografía (JPG o PNG)</label>
+            <div class="archivo">${ic('archivo')}<input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-cambio="foto">
+              ${estado.fotoPendiente ? `<span class="nota">${esc(estado.fotoPendiente.nombre)} · sin guardar</span>` : ''}</div></div>
+        </div>
+        <div class="botones"><button class="btn" type="submit">${ic('check')}Guardar cambios</button></div>
+      </div>
+    </div></form></div>
+    ${implementa('Implementa: CU-11 Iniciar Sesión y Editar Perfil (editar perfil y foto)')}`;
+}
+
+/* =========================================================
+   W03 – Catálogo de cursos (CU-05)
+   ========================================================= */
+function cursosVisibles() {
+  const f = estado.catalogo;
+  let lista = BD.cursos.filter((c) => c.estado === 'Publicado');
+  if (!f.aplicado) return lista;
+  const t = norm(f.texto).trim();
+  return lista.filter((c) => (f.categoria === 'Todas' || c.categoria === f.categoria) &&
+    (!t || norm(`${c.titulo} ${c.descripcion} ${nombreDe(instructorDe(c))}`).includes(t)));
+}
+
+function vistaCatalogo() {
+  const f = estado.catalogo;
+  const lista = cursosVisibles();
+  if (!lista.some((c) => c.codigo === f.seleccion) && lista.length) f.seleccion = lista[0].codigo;
+  const c = lista.find((x) => x.codigo === f.seleccion);
+
+  const items = lista.length ? lista.map((x) => `
+    <div class="curso-item${x.codigo === f.seleccion ? ' seleccionado' : ''}" data-accion="seleccionar-curso" data-id="${x.codigo}">
+      ${portada(x, 'media')}
+      <div class="cuerpo">
+        <div class="curso-titulo">${esc(x.titulo)}</div>
+        <div class="curso-meta">${esc(nombreDe(instructorDe(x)))} · ${esc(x.categoria)}</div>
+        <div class="curso-pie"><span><span class="precio">${bs(x.precio)}</span> · ${x.horas} h · inicia ${fecha(x.inicio)}</span>${textoCupo(x)}</div>
+        ${barraCupo(x)}
+      </div>
+    </div>`).join('') : `<div class="tarjeta vacio">${ic('lupa')}<p>No encontramos cursos con esos filtros.</p></div>`;
+
+  let detalle = '';
+  if (c) {
+    const ins = instructorDe(c);
+    const ya = BD.inscripciones.find((i) => i.estudianteId === estado.usuario.id && i.cursoId === c.codigo && ACTIVAS.includes(i.estado));
+    let accion = `<button class="btn grande bloque" data-accion="inscribirme" data-id="${c.codigo}">${ic('gorro')}Inscribirme</button>`;
+    if (ya?.estado === 'Confirmada') accion = `<div class="aviso info" style="margin:0">${ic('check')}<span>Ya tienes una inscripción confirmada en este curso (${ya.codigo}).</span></div>`;
+    else if (ya) accion = `<button class="btn grande bloque" data-accion="ir-pagar" data-id="${ya.codigo}">${ic('tarjeta')}Completar pago de ${ya.codigo}</button>`;
+    else if (libres(c) <= 0) accion = `<button class="btn grande bloque sec" data-accion="inscribirme" data-id="${c.codigo}">Curso lleno</button>`;
+    detalle = `<div class="tarjeta sin-relleno detalle-curso">
+      ${portada(c, 'banner')}
+      <div class="contenido">
+        <h2>${esc(c.titulo)}</h2>
+        <div class="instructor-linea">${avatar(ins, 'chico')}<span>${c.codigo} · ${esc(nombreDe(ins))}</span>
+          <span class="verificado">${ic('escudo')}Instructor verificado</span></div>
+        <div class="datos-curso">
+          <div class="dato"><span class="eti">${ic('reloj')}Duración</span><strong>${c.horas} horas</strong></div>
+          <div class="dato"><span class="eti">${ic('calendario')}Fechas</span><strong>${rangoFechas(c.inicio, c.fin)}</strong></div>
+          <div class="dato"><span class="eti">${ic('moneda')}Precio</span><strong>${bs(c.precio)}</strong></div>
+        </div>
+        <div class="cupos-caja"><div class="fila"><span class="nota">Cupos disponibles</span>
+          <span><strong>${Math.max(0, libres(c))}</strong> <span class="nota">de ${c.cupo}</span></span></div>${barraCupo(c)}</div>
+        <div class="etiqueta-seccion">Temario</div>
+        <ul class="temario">${c.temario.map((t, i) => `<li><span class="num">${i + 1}</span>${esc(t)}</li>`).join('')}</ul>
+        ${accion}
+      </div></div>`;
+  }
+
+  return `${cabecera('Estudiante', 'Catálogo de cursos', 'Cursos con instructores verificados y cupos en tiempo real')}
+    <div class="tarjeta"><form data-form="filtrar" class="filtros" novalidate>
+      <div class="campo"><label>Buscar</label><div class="buscador">${ic('lupa')}<input type="search" name="texto" placeholder="Nombre del curso o instructor" value="${esc(f.texto)}"></div></div>
+      <div class="campo"><label>Categoría</label><select name="categoria">${opciones(['Todas', ...BD.categorias], f.categoria)}</select></div>
+      <button class="btn" type="submit">Filtrar</button>
+    </form></div>
+    <div class="columnas catalogo"><div>${items}</div>${detalle}</div>
+    ${implementa('Implementa: CU-05 Registrar Inscripción (incluye Ver Cupo) · Consultar Catálogo (extiende Filtrar por Categoría)')}`;
+}
+
+/* =========================================================
+   W04 – Pago de inscripción (CU-07)
+   ========================================================= */
+const METODOS = [['QR', 'Pago QR', 'Escanea desde tu banca móvil', 'qr'],
+                 ['Tarjeta', 'Tarjeta débito/crédito', 'Visa o Mastercard', 'tarjeta'],
+                 ['Transferencia', 'Transferencia', 'Desde cualquier banco', 'banco']];
+
+function vistaPago() {
+  const ins = inscripcionPorCodigo(estado.pago.inscripcionId);
+  const mia = ins && ins.estudianteId === estado.usuario.id;
+  const pagado = mia && ins.estado === 'Confirmada' && BD.pagos.find((p) => p.inscripcionId === ins.codigo && p.estado === 'Aprobado');
+  if (!mia || (ins.estado !== 'Pendiente' && !pagado)) {
+    const pendiente = BD.inscripciones.find((i) => i.estudianteId === estado.usuario.id && i.estado === 'Pendiente');
+    return `${cabecera('Estudiante', 'Pago de inscripción')}
+      <div class="tarjeta vacio">${ic('tarjeta')}<p>${mia && ins.estado === 'Confirmada' ? `La inscripción ${ins.codigo} ya está pagada.` : 'No tienes pagos pendientes.'}</p>
+        <div class="botones" style="justify-content:center">${pendiente
+          ? `<button class="btn" data-accion="ir-pagar" data-id="${pendiente.codigo}">Pagar ${pendiente.codigo}</button>`
+          : '<button class="btn" data-accion="ir" data-p="e-catalogo">Ver catálogo</button>'}</div></div>`;
+  }
+  const c = cursoPorCodigo(ins.cursoId);
+  const metodos = METODOS.map(([valor, titulo, detalle, icono]) => `
+    <label class="metodo${estado.pago.metodo === valor ? ' activo' : ''}">
+      <input type="radio" name="metodo" value="${valor}" data-cambio="metodo" ${estado.pago.metodo === valor ? 'checked' : ''}>
+      <span class="icono">${ic(icono)}</span><strong>${titulo}</strong><small>${detalle}</small></label>`).join('');
+
+  return `${cabecera('Estudiante', 'Pago de inscripción', `${ins.codigo} · ${esc(c.titulo)} · ${bs(c.precio)}`)}
+    <div class="columnas lado">
+      <div class="tarjeta">
+        <h3>Método de pago</h3>
+        <div class="metodos">${metodos}</div>
+        <div class="aviso ambar" style="margin-bottom:0">${ic('alerta')}<span>Prototipo académico: el cobro lo hace la pasarela externa; aquí se simula y no se piden datos de tarjeta.</span></div>
+        ${pagado
+          ? `<div class="botones"><div class="aviso info" style="margin:0">${ic('check')}<span>Pago aprobado · comprobante ${pagado.codigo}</span></div>
+              <button class="btn sec" data-accion="comprobante" data-id="${pagado.codigo}">Ver comprobante</button></div>`
+          : `<div class="botones">
+              <button class="btn grande" data-accion="pagar">${ic('check')}Pagar ${bs(c.precio)}</button>
+              <button class="btn grande sec" data-accion="simular-rechazo">Simular rechazo</button>
+            </div>`}
+      </div>
+      <div class="tarjeta resumen">
+        <h3>Resumen</h3>
+        <div class="celda-curso" style="margin-bottom:10px">${portada(c, 'mini')}<div><strong>${esc(c.titulo)}</strong><div class="nota">${esc(nombreDe(instructorDe(c)))}</div></div></div>
+        <div class="linea"><span>Inscripción</span><span>${ins.codigo}</span></div>
+        <div class="linea"><span>Inicio</span><span>${fecha(c.inicio)}</span></div>
+        <div class="linea"><span>Estado</span><span>${etiqueta(ins.estado)}</span></div>
+        <div class="total"><span class="nota">${pagado ? 'Total pagado' : 'Total a pagar'}</span><strong>${bs(c.precio)}</strong></div>
+      </div>
+    </div>
+    ${implementa('Implementa: CU-07 Realizar Pago (incluye Seleccionar Método, Validar Pago, Generar Comprobante)')}`;
+}
+
+function modalComprobante(pago) {
+  const ins = inscripcionPorCodigo(pago.inscripcionId);
+  const c = cursoPorCodigo(ins.cursoId);
+  return () => `<div class="exito-icono">${ic('check')}</div>
+    <h2>${pago.estado === 'Aprobado' && estado.modal?.recien ? 'Pago aprobado' : 'Comprobante de pago'}</h2>
+    <p class="nota">Comprobante <strong style="color:var(--tinta)">${pago.codigo}</strong></p>
+    <div class="ticket">
+      <div class="linea"><span>Curso</span><strong>${esc(c.titulo)}</strong></div>
+      <div class="linea"><span>Monto · Método</span><strong>${bs(pago.monto)} · ${esc(pago.metodo)}</strong></div>
+      <div class="linea"><span>Fecha</span><strong>${fecha(pago.fecha)}</strong></div>
+      <div class="linea"><span>Inscripción ${ins.codigo}</span><strong>${etiqueta(ins.estado)}</strong></div>
+    </div>
+    <p class="nota">Te enviamos el comprobante a tu correo.</p>
+    <div class="botones"><button class="btn grande bloque" data-accion="ir" data-p="e-miscursos">Ver mis cursos</button></div>`;
+}
+
+/* =========================================================
+   W05 – Mis cursos del estudiante (CU-06)
+   ========================================================= */
+function vistaMisCursos() {
+  const mias = BD.inscripciones.filter((i) => i.estudianteId === estado.usuario.id).sort((a, b) => a.codigo.localeCompare(b.codigo));
+  const activas = mias.filter((i) => ACTIVAS.includes(i.estado));
+  const filas = mias.length ? mias.map((i) => {
+    const c = cursoPorCodigo(i.cursoId);
+    let acciones = '<span class="nota">—</span>';
+    if (i.estado === 'Pendiente') acciones = `<button class="btn chico" data-accion="ir-pagar" data-id="${i.codigo}">Pagar</button><a class="enlace rojo" data-accion="cancelar" data-id="${i.codigo}">Cancelar</a>`;
+    if (i.estado === 'Confirmada') acciones = `<a class="enlace rojo" data-accion="cancelar" data-id="${i.codigo}">Cancelar</a>`;
+    return `<tr><td class="codigo">${i.codigo}</td>
+      <td><div class="celda-curso">${portada(c, 'mini')}<div><strong>${esc(c.titulo)}</strong><div class="nota">${esc(nombreDe(instructorDe(c)))}</div></div></div></td>
+      <td>${fecha(c.inicio)}</td><td>${etiqueta(i.estado)}</td><td class="acciones">${acciones}</td></tr>`;
+  }).join('') : '<tr><td colspan="5" class="vacio">Aún no te inscribiste en ningún curso.</td></tr>';
+
+  return `${cabecera('Estudiante', 'Mis cursos', 'Inscripciones y su estado')}
+    <div class="estadisticas">
+      <div class="estadistica"><span class="icono">${ic('gorro')}</span><div><div class="valor">${mias.filter((i) => i.estado === 'Confirmada').length}</div><div class="etiqueta">Confirmadas</div></div></div>
+      <div class="estadistica"><span class="icono ambar">${ic('reloj')}</span><div><div class="valor">${mias.filter((i) => i.estado === 'Pendiente').length}</div><div class="etiqueta">Pendientes de pago</div></div></div>
+      <div class="estadistica"><span class="icono terracota">${ic('calendario')}</span><div><div class="valor">${activas.length ? fecha(activas.map((i) => cursoPorCodigo(i.cursoId).inicio).sort()[0]).slice(0, 5) : '—'}</div><div class="etiqueta">Próximo inicio</div></div></div>
+    </div>
+    <div class="tarjeta sin-relleno"><table>
+      <thead><tr><th>Inscripción</th><th>Curso</th><th>Inicio</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>${filas}</tbody></table></div>
+    ${implementa('Implementa: CU-06 Cancelar Inscripción (incluye Liberar Cupo) · Consultar Mis Cursos')}`;
+}
+
+/* =========================================================
+   W06 – Mis pagos (CU-08)
+   ========================================================= */
+function vistaPagos() {
+  const mias = BD.inscripciones.filter((i) => i.estudianteId === estado.usuario.id).map((i) => i.codigo);
+  const pagos = BD.pagos.filter((p) => mias.includes(p.inscripcionId)).sort((a, b) => a.codigo.localeCompare(b.codigo));
+  const total = pagos.filter((p) => p.estado === 'Aprobado').reduce((s, p) => s + p.monto, 0);
+  const filas = pagos.length ? pagos.map((p) => {
+    let acciones = '<span class="nota">Sin comprobante</span>';
+    if (p.estado === 'Aprobado') acciones = `<a data-accion="comprobante" data-id="${p.codigo}">Comprobante</a><a data-accion="reembolso" data-id="${p.codigo}">Solicitar reembolso</a>`;
+    if (p.estado === 'Reembolsado') acciones = `<a data-accion="comprobante" data-id="${p.codigo}">Comprobante</a>`;
+    return `<tr><td class="codigo">${p.codigo}</td><td class="codigo">${p.inscripcionId}</td><td>${fecha(p.fecha)}</td>
+      <td>${esc(p.metodo)}</td><td><strong>${bs(p.monto)}</strong></td><td>${etiqueta(p.estado)}</td><td class="acciones">${acciones}</td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="vacio">Todavía no registraste pagos.</td></tr>';
+
+  return `${cabecera('Estudiante', 'Mis pagos', 'Comprobantes y reembolsos')}
+    <div class="estadisticas">
+      <div class="estadistica"><span class="icono">${ic('moneda')}</span><div><div class="valor">${bs(total)}</div><div class="etiqueta">Pagado</div></div></div>
+      <div class="estadistica"><span class="icono oliva">${ic('archivo')}</span><div><div class="valor">${pagos.filter((p) => p.estado === 'Aprobado').length}</div><div class="etiqueta">Comprobantes</div></div></div>
+      <div class="estadistica"><span class="icono terracota">${ic('tarjeta')}</span><div><div class="valor">${pagos.filter((p) => p.estado === 'Reembolsado').length}</div><div class="etiqueta">Reembolsos</div></div></div>
+    </div>
+    <div class="tarjeta sin-relleno"><table>
+      <thead><tr><th>Pago</th><th>Inscripción</th><th>Fecha</th><th>Método</th><th>Monto</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${filas}</tbody></table></div>
+    ${implementa('Implementa: CU-08 Solicitar Reembolso (incluye Verificar Estado del Pago)')}`;
+}
+
+/* =========================================================
+   W07 – Mis cursos del instructor
+   ========================================================= */
+function vistaInstructorCursos() {
+  const u = estado.usuario;
+  const mios = BD.cursos.filter((c) => c.instructorId === u.id);
+  const publicados = mios.filter((c) => c.estado === 'Publicado');
+  const aviso = u.verificacion !== 'Validado'
+    ? `<div class="aviso ambar">${ic('alerta')}<span>Tu cuenta está en verificación. Podrás crear cursos cuando la administración valide tus títulos.</span></div>` : '';
+  const filas = mios.length ? mios.map((c) => {
+    let acciones = `<a data-accion="editar-curso" data-id="${c.codigo}">Editar</a><a data-accion="ver-inscritos" data-id="${c.codigo}">Inscritos</a><a class="enlace rojo" data-accion="eliminar-curso" data-id="${c.codigo}">Eliminar</a>`;
+    if (c.estado === 'Rechazado') acciones = `<a data-accion="corregir" data-id="${c.codigo}">Corregir</a><a class="enlace rojo" data-accion="eliminar-curso" data-id="${c.codigo}">Eliminar</a>`;
+    if (c.estado === 'Completo') acciones = `<a data-accion="ver-inscritos" data-id="${c.codigo}">Inscritos</a>`;
+    return `<tr><td class="codigo">${c.codigo}</td>
+      <td><div class="celda-curso">${portada(c, 'mini')}<strong>${esc(c.titulo)}</strong></div></td>
+      <td>${fecha(c.inicio)}</td>
+      <td style="min-width:120px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><strong>${c.ocupados}/${c.cupo}</strong></div>${barraCupo(c)}</td>
+      <td>${etiqueta(c.estado)}</td><td class="acciones">${acciones}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="vacio">Todavía no creaste cursos.</td></tr>';
+
+  return `${cabecera('Instructor', 'Mis cursos', `${esc(nombreDe(u))} · Especialidad: ${esc(u.especialidad)} ${etiqueta(u.verificacion)}`)}
+    ${aviso}
+    <div class="estadisticas">
+      <div class="estadistica"><span class="icono">${ic('libro')}</span><div><div class="valor">${publicados.length}</div><div class="etiqueta">Cursos publicados</div></div></div>
+      <div class="estadistica"><span class="icono terracota">${ic('usuarios')}</span><div><div class="valor">${publicados.reduce((s, c) => s + c.ocupados, 0)}</div><div class="etiqueta">Estudiantes inscritos</div></div></div>
+      <div class="estadistica"><span class="icono ambar">${ic('reloj')}</span><div><div class="valor">${mios.filter((c) => c.estado === 'En revisión').length}</div><div class="etiqueta">En revisión</div></div></div>
+    </div>
+    <div class="tarjeta sin-relleno">
+      <div class="cabeza-tarjeta" style="padding:16px 18px 0"><h3>Cursos</h3><button class="btn chico" data-accion="nuevo-curso">${ic('mas')}Crear curso</button></div>
+      <table><thead><tr><th>Código</th><th>Título</th><th>Inicio</th><th>Inscritos</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>${filas}</tbody></table></div>
+    ${implementa('Implementa: Módulo de Cursos · Editar Curso · Eliminar Curso (solo sin inscritos)')}`;
+}
+
+/* =========================================================
+   W08 – Crear / editar curso (CU-01)
+   ========================================================= */
+function vistaCrearCurso() {
+  const f = estado.cursoForm;
+  const titulo = f.editando ? `Editar curso ${f.editando}` : 'Crear curso';
+  return `${cabecera('Instructor', titulo, 'El curso queda «En revisión» hasta que el Administrador lo apruebe')}
+    <div class="columnas lado">
+      <div class="tarjeta"><form data-form="curso" novalidate>
+        ${cajaError('curso')}
+        <div class="rejilla">
+          <div class="campo"><label>Título *</label><input type="text" name="titulo" value="${esc(f.titulo)}"></div>
+          <div class="campo"><label>Descripción *</label><textarea name="descripcion" rows="2">${esc(f.descripcion)}</textarea></div>
+        </div>
+        <div class="rejilla cuatro">
+          <div class="campo"><label>Categoría *</label><select name="categoria">${opciones(BD.categorias, f.categoria)}</select></div>
+          <div class="campo"><label>Precio (Bs) *</label><input type="number" name="precio" value="${esc(f.precio)}"></div>
+          <div class="campo"><label>Duración (horas) *</label><input type="number" name="horas" value="${esc(f.horas)}"></div>
+          <div class="campo"><label>Cupo *</label><input type="number" name="cupo" value="${esc(f.cupo)}"></div>
+        </div>
+        <div class="rejilla dos">
+          <div class="campo"><label>Fecha de inicio *</label><input type="date" name="inicio" value="${esc(f.inicio)}"></div>
+          <div class="campo"><label>Fecha de fin *</label><input type="date" name="fin" value="${esc(f.fin)}"></div>
+        </div>
+        <div class="rejilla"><div class="campo"><label>Contenido (opcional): temas y recursos, uno por línea</label>
+          <textarea name="contenido" rows="3">${esc(f.contenido)}</textarea></div></div>
+        <div class="botones">
+          <button class="btn grande" type="submit">${ic('enviar')}${f.editando ? 'Guardar cambios' : 'Guardar y enviar a revisión'}</button>
+          <button class="btn grande sec" type="button" data-accion="cancelar-curso">Cancelar</button>
+        </div>
+      </form></div>
+      <div class="tarjeta">
+        <h3>Antes de enviar</h3>
+        <ul class="temario" style="margin:0">
+          <li><span class="num">${ic('check')}</span>La fecha de fin no puede ser anterior al inicio.</li>
+          <li><span class="num">${ic('check')}</span>El precio no puede ser negativo.</li>
+          <li><span class="num">${ic('check')}</span>El curso debe iniciar después de hoy.</li>
+          <li><span class="num">${ic('check')}</span>Solo instructores validados pueden publicar.</li>
+        </ul>
+        <div class="aviso info" style="margin:14px 0 0">${ic('escudo')}<span>La administración revisa cada curso antes de mostrarlo en el catálogo.</span></div>
+      </div>
+    </div>
+    ${implementa('Implementa: CU-01 Crear Curso (incluye Validar Datos del Curso; extiende Agregar Contenido)')}`;
+}
+
+/* =========================================================
+   W09 – Corregir curso rechazado (CU-02)
+   ========================================================= */
+function vistaCorregir() {
+  const rechazados = BD.cursos.filter((c) => c.instructorId === estado.usuario.id && c.estado === 'Rechazado');
+  let c = cursoPorCodigo(estado.corregir.cursoId);
+  if (!c || c.estado !== 'Rechazado' || c.instructorId !== estado.usuario.id) c = rechazados[0];
+  if (!c) {
+    return `${cabecera('Instructor', 'Corregir curso rechazado')}
+      <div class="tarjeta vacio">${ic('check')}<p>No tienes cursos rechazados.</p>
+        <div class="botones" style="justify-content:center"><button class="btn" data-accion="ir" data-p="i-cursos">Volver a mis cursos</button></div></div>`;
+  }
+  const f = estado.corregir;
+  return `${cabecera('Instructor', 'Corregir curso rechazado', `${c.codigo} · ${esc(c.titulo)} ${etiqueta('Rechazado')}`)}
+    <div class="aviso ambar">${ic('alerta')}<span><strong>Observaciones del Administrador:</strong> ${esc(c.observaciones || '')}</span></div>
+    <div class="tarjeta"><form data-form="corregir" novalidate>
+      ${cajaError('corregir')}
+      <div class="rejilla dos">
+        <div class="campo"><label>Fecha de inicio *</label><input type="date" name="inicio" value="${esc(f.inicio)}"></div>
+        <div class="campo"><label>Fecha de fin *</label><input type="date" name="fin" value="${esc(f.fin)}"></div>
+        <div class="campo col-todo"><label>Temario * (un tema por línea)</label><textarea name="temario" rows="4">${esc(f.temario)}</textarea></div>
+      </div>
+      <div class="botones"><button class="btn grande" type="submit">${ic('enviar')}Reenviar a revisión</button>
+        <button class="btn grande sec" type="button" data-accion="ir" data-p="i-cursos">Cancelar</button></div>
+    </form></div>
+    ${implementa('Implementa: CU-02 Corregir Curso Rechazado (incluye Reenviar a Revisión)')}`;
+}
+
+/* =========================================================
+   W10 – Inscritos y certificados (CU-09, CU-10)
+   ========================================================= */
+function vistaInscritos() {
+  const mios = BD.cursos.filter((c) => c.instructorId === estado.usuario.id && ['Publicado', 'Completo'].includes(c.estado));
+  let c = mios.find((x) => x.codigo === estado.inscritos.cursoId) || mios[0];
+  if (!c) {
+    return `${cabecera('Instructor', 'Inscritos y certificados')}<div class="tarjeta vacio">${ic('usuarios')}<p>Aún no tienes cursos publicados.</p></div>`;
+  }
+  estado.inscritos.cursoId = c.codigo;
+  const lista = BD.inscripciones.filter((i) => i.cursoId === c.codigo && i.estado !== 'Cancelada');
+  const aprobados = lista.filter((i) => i.estado === 'Confirmada' && i.resultado === 'Aprobado');
+  const filas = lista.length ? lista.map((i) => {
+    const e = usuarioPorId(i.estudianteId);
+    return `<tr><td><div class="celda-curso">${avatar(e, 'chico')}<strong>${esc(nombreDe(e))}</strong></div></td>
+      <td>${etiqueta(i.estado)}</td><td>${i.resultado ? etiqueta(i.resultado) : '<span class="nota">—</span>'}</td>
+      <td><div class="progreso"><div class="barra${i.progreso < 70 ? ' pocos' : ''}"><span style="width:${i.progreso}%"></span></div><span>${i.progreso} %</span></div></td></tr>`;
+  }).join('') : '<tr><td colspan="4" class="vacio">Aún no hay estudiantes inscritos en este curso.</td></tr>';
+  const selector = mios.map((x) => `<option value="${x.codigo}"${x.codigo === c.codigo ? ' selected' : ''}>${x.codigo} · ${esc(x.titulo)}</option>`).join('');
+  const completo = c.estado === 'Completo';
+
+  return `${cabecera('Instructor', 'Inscritos y certificados', `${c.codigo} · ${esc(c.titulo)} · concluye ${fecha(c.fin)} ${completo ? etiqueta('Completo') : ''}`)}
+    <div class="tarjeta sin-relleno">
+      <div class="cabeza-tarjeta" style="padding:16px 18px 0">
+        <div class="campo" style="width:340px"><select data-cambio="curso-inscritos">${selector}</select></div>
+        <button class="btn chico sec" data-accion="descargar-lista">${ic('descarga')}Descargar lista</button>
+      </div>
+      <table><thead><tr><th>Estudiante</th><th>Inscripción</th><th>Resultado</th><th>Progreso</th></tr></thead>
+        <tbody>${filas}</tbody></table>
+    </div>
+    <div class="tarjeta">
+      <h3>Lista de aprobados</h3>
+      <div class="aprobados">${aprobados.length
+        ? aprobados.map((i) => { const e = usuarioPorId(i.estudianteId); return `<span class="persona">${avatar(e, 'chico')}${esc(nombreDe(e))}</span>`; }).join('')
+        : '<span class="nota">No hay estudiantes aprobados.</span>'}</div>
+      <div class="botones">${completo
+        ? `<div class="aviso info" style="margin:0">${ic('premio')}<span>Curso completo: se enviaron ${c.certificados || 0} certificado(s).</span></div>`
+        : `<button class="btn grande" data-accion="entregar">${ic('premio')}Entregar certificados y marcar como completo</button>`}</div>
+    </div>
+    ${implementa('Implementa: CU-09 Entregar Certificados · CU-10 Consultar Estudiantes Inscritos (extiende Descargar Lista)')}`;
+}
+
+/* =========================================================
+   W11 – Verificar instructores (CU-03)
+   ========================================================= */
+function vistaVerificar() {
+  const pendientes = BD.usuarios.filter((u) => u.rol === 'Instructor' && u.verificacion === 'Pendiente')
+    .sort((a, b) => a.solicitud.localeCompare(b.solicitud));
+  let sel = pendientes.find((u) => u.id === estado.verificar.seleccion) || pendientes[0];
+  const lista = pendientes.length ? pendientes.map((u) => `
+    <div class="solicitud${sel && u.id === sel.id ? ' seleccionada' : ''}" data-accion="ver-solicitud" data-id="${u.id}">
+      ${avatar(u)}<div class="cuerpo"><strong>${esc(nombreDe(u))}</strong><small>${esc(u.especialidad)} · ${fecha(u.solicitud)}</small></div>
+      ${etiqueta('Pendiente')}</div>`).join('') : `<div class="vacio">${ic('check')}<p>No hay solicitudes pendientes.</p></div>`;
+
+  let detalle = `<div class="tarjeta vacio">${ic('escudo')}<p>Selecciona una solicitud.</p></div>`;
+  if (sel) {
+    estado.verificar.seleccion = sel.id;
+    const docs = sel.documentos?.length ? sel.documentos : [];
+    detalle = `<div class="tarjeta">
+      <div class="perfil-cabeza">${avatar(sel, 'grande')}<div><h2>${esc(nombreDe(sel))}</h2>
+        <div class="nota">${sel.codigo} · Especialidad: ${esc(sel.especialidad)}</div></div></div>
+      <div class="info-fila"><span>${ic('correo')}${esc(sel.correo)}</span><span>${ic('telefono')}${esc(sel.telefono || '—')}</span><span>${ic('calendario')}Solicitud ${fecha(sel.solicitud)}</span></div>
+      <div class="etiqueta-seccion" style="margin-top:14px">Documentos de titulación</div>
+      <div class="docs">${docs.length ? docs.map((d) => `<div class="doc" data-accion="abrir-doc" data-nombre="${esc(d)}"><span class="tipo">PDF</span>
+        <div><strong>${esc(d)}</strong><small>Respaldo de titulación</small></div><span class="abrir">${ic('ojo')}</span></div>`).join('')
+        : '<span class="nota">El instructor no adjuntó documentos.</span>'}</div>
+      ${cajaError('verificar')}
+      <div class="campo"><label>Motivo (obligatorio si se rechaza)</label>
+        <textarea rows="2" data-entrada="motivo" placeholder="Explica qué falta o qué no es válido">${esc(estado.verificar.motivo)}</textarea></div>
+      <div class="botones">
+        <button class="btn grande" data-accion="validar" data-id="${sel.id}">${ic('escudo')}Validar instructor</button>
+        <button class="btn grande peligro" data-accion="rechazar" data-id="${sel.id}">${ic('equis')}Rechazar</button>
+      </div>
+    </div>`;
+  }
+  return `${cabecera('Administración', 'Verificar instructores', `${pendientes.length} solicitud${pendientes.length === 1 ? '' : 'es'} pendiente${pendientes.length === 1 ? '' : 's'}`)}
+    <div class="columnas verificar"><div class="tarjeta"><h3>Solicitudes</h3>${lista}</div>${detalle}</div>
+    ${implementa('Implementa: CU-03 Verificar Instructor (incluye Revisar Información y Revisar Documentos; extiende Validar Instructor y Rechazar Solicitud)')}`;
+}
+
+/* =========================================================
+   W12 – Reporte de inscripciones (CU-04)
+   ========================================================= */
+function vistaReporte() {
+  const r = estado.reporte;
+  const abiertos = BD.cursos.filter((c) => ['Publicado', 'Completo'].includes(c.estado));
+  const cursos = abiertos.filter((c) => r.curso === 'Todos' || c.titulo === r.curso);
+  const codigos = cursos.map((c) => c.codigo);
+  const cobrado = BD.pagos.filter((p) => p.estado === 'Aprobado' && p.fecha >= r.desde && p.fecha <= r.hasta &&
+    codigos.includes(inscripcionPorCodigo(p.inscripcionId).cursoId)).reduce((s, p) => s + p.monto, 0);
+  const barras = cursos.length ? cursos.map((c) => `<div class="ocupacion">
+      <div class="nombre">${portada(c, 'mini')}<span>${esc(c.titulo)}</span></div>
+      <div class="barra${libres(c) <= 0 ? ' lleno' : libres(c) <= 3 ? ' pocos' : ''}"><span style="width:${(c.ocupados / c.cupo) * 100}%"></span></div>
+      <div class="cifra">${c.ocupados}/${c.cupo}</div></div>`).join('') : '<p class="nota">Sin cursos en el filtro.</p>';
+
+  return `${cabecera('Administración', 'Reporte de inscripciones', 'Inscritos, cupos y montos por curso y periodo')}
+    ${cajaError('reporte')}
+    <div class="tarjeta"><form data-form="reporte" class="filtros" style="grid-template-columns:1.4fr 1fr 1fr auto" novalidate>
+      <div class="campo"><label>Curso</label><select name="curso">${opciones(['Todos', ...abiertos.map((c) => c.titulo)], r.curso)}</select></div>
+      <div class="campo"><label>Desde</label><input type="date" name="desde" value="${r.desde}"></div>
+      <div class="campo"><label>Hasta</label><input type="date" name="hasta" value="${r.hasta}"></div>
+      <button class="btn" type="submit">${ic('grafico')}Generar y descargar Excel</button>
+    </form></div>
+    <div class="estadisticas cuatro">
+      <div class="estadistica"><span class="icono">${ic('libro')}</span><div><div class="valor">${cursos.length}</div><div class="etiqueta">Cursos publicados</div></div></div>
+      <div class="estadistica"><span class="icono terracota">${ic('usuarios')}</span><div><div class="valor">${cursos.reduce((s, c) => s + c.ocupados, 0)}</div><div class="etiqueta">Inscritos</div></div></div>
+      <div class="estadistica"><span class="icono ambar">${ic('gorro')}</span><div><div class="valor">${cursos.reduce((s, c) => s + Math.max(0, libres(c)), 0)}</div><div class="etiqueta">Cupos libres</div></div></div>
+      <div class="estadistica"><span class="icono oliva">${ic('moneda')}</span><div><div class="valor">${bs(cobrado)}</div><div class="etiqueta">Cobrado</div></div></div>
+    </div>
+    <div class="tarjeta"><h3>Ocupación por curso</h3>${barras}</div>
+    ${implementa('Implementa: CU-04 Generar Reporte de Inscripción')}`;
+}
+
+const VISTAS = {
+  perfil: vistaPerfil, 'e-catalogo': vistaCatalogo, 'e-pago': vistaPago, 'e-miscursos': vistaMisCursos, 'e-pagos': vistaPagos,
+  'i-cursos': vistaInstructorCursos, 'i-crear': vistaCrearCurso, 'i-corregir': vistaCorregir, 'i-inscritos': vistaInscritos,
+  'a-verificar': vistaVerificar, 'a-reporte': vistaReporte
+};
+
+/* =========================================================
+   Formularios
+   ========================================================= */
+const FORMULARIOS = {
+  login(d) {
+    estado.login = d;
+    if (!d.correo.trim() || !d.contrasena) return mostrarError('login', 'Ingresa tu correo y tu contraseña.');
+    const u = BD.usuarios.find((x) => x.correo.toLowerCase() === d.correo.trim().toLowerCase());
+    if (!u || u.contrasena !== d.contrasena) return mostrarError('login', 'Correo o contraseña incorrectos.');
+    if (u.rol === 'Instructor' && u.verificacion === 'Rechazado') {
+      return mostrarError('login', 'Tu solicitud de instructor fue rechazada. Revisa el motivo en tu correo.');
+    }
+    estado.usuario = u;
+    ir(INICIO[u.rol]);
+  },
+
+  registro(d) {
+    estado.modal.valores = { ...estado.modal.valores, ...d };
+    d.especialidad = d.especialidad || '';
+    const correo = d.correo.trim().toLowerCase();
+    if (!d.nombre.trim() || !d.apellido.trim() || !correo || !d.contrasena) return mostrarErrorModal('Completa todos los campos.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return mostrarErrorModal('El correo no es válido.');
+    if (BD.usuarios.some((u) => u.correo.toLowerCase() === correo)) return mostrarErrorModal('Ese correo ya está registrado.');
+    if (d.contrasena.length < 8) return mostrarErrorModal('La contraseña debe tener al menos 8 caracteres.');
+    if (d.rol === 'Instructor' && !d.especialidad.trim()) return mostrarErrorModal('Indica tu especialidad.');
+    const id = Math.max(...BD.usuarios.map((u) => u.id)) + 1;
+    const nuevo = { id, nombre: d.nombre.trim(), apellido: d.apellido.trim(), correo, contrasena: d.contrasena, rol: d.rol,
+      telefono: '', direccion: '', foto: null };
+    if (d.rol === 'Instructor') {
+      const codigos = BD.usuarios.filter((u) => u.codigo).map((u) => ({ codigo: u.codigo }));
+      Object.assign(nuevo, { codigo: siguiente(codigos, 'INSTR-', 3), especialidad: d.especialidad.trim(), verificacion: 'Pendiente',
+        solicitud: HOY, documentos: estado.modal.documentos || [] });
+    }
+    BD.usuarios.push(nuevo);
+    notificar(nuevo, 'Bienvenido al Sistema de Gestión de Cursos.');
+    estado.usuario = nuevo;
+    ir(INICIO[nuevo.rol]);
+    aviso(d.rol === 'Instructor' ? 'Cuenta creada. Tu solicitud de instructor quedó pendiente de verificación.' : 'Cuenta creada. ¡Bienvenido!', 'exito');
+  },
+
+  perfil(d) {
+    const u = estado.usuario;
+    if (!d.nombre.trim() || !d.apellido.trim()) return mostrarError('perfil', 'El nombre y el apellido son obligatorios.');
+    if (d.telefono && !/^\d{7,8}$/.test(d.telefono.trim())) return mostrarError('perfil', 'El teléfono debe tener 7 u 8 dígitos.');
+    Object.assign(u, { nombre: d.nombre.trim(), apellido: d.apellido.trim(), telefono: d.telefono.trim(), direccion: d.direccion.trim() });
+    if (estado.fotoPendiente) u.foto = estado.fotoPendiente.datos;
+    estado.fotoPendiente = null;
+    estado.errores = {};
+    aviso('Perfil actualizado.', 'exito');
+    render();
+  },
+
+  filtrar(d) {
+    Object.assign(estado.catalogo, d, { aplicado: true });
+    render();
+  },
+
+  curso(d) {
+    const f = Object.assign(estado.cursoForm, d);
+    const u = estado.usuario;
+    if (u.verificacion !== 'Validado') return mostrarError('curso', 'Solo los instructores validados pueden crear cursos.');
+    if (['titulo', 'descripcion', 'categoria', 'precio', 'horas', 'cupo', 'inicio', 'fin'].some((k) => !String(f[k] || '').trim())) {
+      return mostrarError('curso', 'Completa todos los campos obligatorios (*).');
+    }
+    const precio = Number(f.precio), horas = Number(f.horas), cupo = Number(f.cupo);
+    if (precio < 0) return mostrarError('curso', 'El precio no puede ser negativo.');
+    if (!(horas > 0)) return mostrarError('curso', 'La duración debe ser mayor que cero.');
+    if (!Number.isInteger(cupo) || cupo < 1) return mostrarError('curso', 'El cupo debe ser un número entero mayor que cero.');
+    if (f.inicio <= HOY) return mostrarError('curso', 'La fecha de inicio debe ser posterior a hoy.');
+    if (f.fin < f.inicio) return mostrarError('curso', 'La fecha de fin no puede ser anterior a la de inicio.');
+    const datos = { titulo: f.titulo.trim(), descripcion: f.descripcion.trim(), categoria: f.categoria, precio, horas, cupo,
+      inicio: f.inicio, fin: f.fin,
+      temario: f.contenido.split('\n').map((t) => t.replace(/^tema\s*\d+\s*:\s*/i, '').trim()).filter(Boolean) };
+    if (f.editando) {
+      const c = cursoPorCodigo(f.editando);
+      if (cupo < c.ocupados) return mostrarError('curso', `El cupo no puede ser menor que los ${c.ocupados} inscritos.`);
+      Object.assign(c, datos);
+      aviso(`Curso ${c.codigo} actualizado.`, 'exito');
+    } else {
+      const codigo = siguiente(BD.cursos, 'CUR-', 3);
+      BD.cursos.push({ codigo, instructorId: u.id, ocupados: 0, estado: 'En revisión', ...datos });
+      aviso(`Curso ${codigo} guardado y enviado a revisión.`, 'exito');
+    }
+    estado.cursoForm = { ...CURSO_INICIAL };
+    ir('i-cursos');
+  },
+
+  corregir(d) {
+    Object.assign(estado.corregir, d);
+    const c = cursoPorCodigo(estado.corregir.cursoId);
+    if (!d.inicio || !d.fin || !d.temario.trim()) return mostrarError('corregir', 'Completa las fechas y el temario.');
+    if (d.inicio <= HOY) return mostrarError('corregir', 'La fecha de inicio debe ser posterior a hoy.');
+    if (d.fin < d.inicio) return mostrarError('corregir', 'La fecha de fin no puede ser anterior a la de inicio.');
+    Object.assign(c, { inicio: d.inicio, fin: d.fin, temario: d.temario.split('\n').map((t) => t.replace(/^tema\s*\d+\s*:\s*/i, '').trim()).filter(Boolean),
+      estado: 'En revisión' });
+    delete c.observaciones;
+    aviso(`${c.codigo} reenviado a revisión. Se notificó al Administrador.`, 'exito');
+    ir('i-cursos');
+  },
+
+  reporte(d) {
+    if (!d.desde || !d.hasta) return mostrarError('reporte', 'Indica el rango de fechas.');
+    if (d.desde > d.hasta) return mostrarError('reporte', 'La fecha «Desde» no puede ser posterior a «Hasta».');
+    estado.reporte = d;
+    estado.errores = {};
+    render();
+    const archivo = exportarReporteExcel(d);
+    aviso(archivo ? `Reporte generado: ${archivo}` : 'Reporte generado.', 'exito');
+  }
+};
+
+/* ---------------------------------------------------------
+   Exportación del reporte a Excel (CU-04)
+   Usa SheetJS (cargado en el HTML). Si la librería no se pudo
+   cargar (sin internet), descarga un CSV que Excel también abre.
+   --------------------------------------------------------- */
+function exportarReporteExcel(r) {
+  const abiertos = BD.cursos.filter((c) => ['Publicado', 'Completo'].includes(c.estado));
+  const cursos = abiertos.filter((c) => r.curso === 'Todos' || c.titulo === r.curso);
+  const codigos = cursos.map((c) => c.codigo);
+  const enPeriodo = (f) => f >= r.desde && f <= r.hasta;
+
+  const pagosPeriodo = BD.pagos.filter((p) => p.estado === 'Aprobado' && enPeriodo(p.fecha) &&
+    codigos.includes(inscripcionPorCodigo(p.inscripcionId).cursoId));
+  const cobradoDe = (cod) => pagosPeriodo.filter((p) => inscripcionPorCodigo(p.inscripcionId).cursoId === cod)
+    .reduce((s, p) => s + p.monto, 0);
+  const totalCobrado = pagosPeriodo.reduce((s, p) => s + p.monto, 0);
+
+  const resumen = [
+    ['REPORTE DE INSCRIPCIONES'],
+    [],
+    ['Curso', r.curso],
+    ['Desde', r.desde],
+    ['Hasta', r.hasta],
+    ['Generado el', HOY],
+    [],
+    ['Cursos publicados', cursos.length],
+    ['Inscritos', cursos.reduce((s, c) => s + c.ocupados, 0)],
+    ['Cupos libres', cursos.reduce((s, c) => s + Math.max(0, libres(c)), 0)],
+    ['Cobrado en el periodo (Bs)', totalCobrado]
+  ];
+
+  const porCurso = [['Código', 'Curso', 'Instructor', 'Categoría', 'Precio (Bs)', 'Cupo', 'Inscritos', 'Cupos libres', 'Ocupación (%)', 'Cobrado en el periodo (Bs)'],
+    ...cursos.map((c) => [c.codigo, c.titulo, nombreDe(usuarioPorId(c.instructorId)), c.categoria, c.precio, c.cupo, c.ocupados,
+      Math.max(0, libres(c)), Math.round((c.ocupados / c.cupo) * 100), cobradoDe(c.codigo)])];
+
+  const detalle = [['Inscripción', 'Fecha', 'Curso', 'Estudiante', 'Correo', 'Estado', 'Resultado', 'Progreso (%)'],
+    ...BD.inscripciones.filter((i) => codigos.includes(i.cursoId) && i.estado !== 'Cancelada' && enPeriodo(i.fecha)).map((i) => {
+      const e = usuarioPorId(i.estudianteId);
+      return [i.codigo, i.fecha, cursoPorCodigo(i.cursoId).titulo, nombreDe(e), e.correo, i.estado, i.resultado || '', i.progreso];
+    })];
+  if (detalle.length === 1) detalle.push(['Sin inscripciones en el periodo']);
+
+  const nombre = `reporte_inscripciones_${r.desde}_a_${r.hasta}`;
+
+  if (window.XLSX) {
+    const libro = XLSX.utils.book_new();
+    const hojas = [['Resumen', resumen, [26, 30]],
+      ['Por curso', porCurso, [10, 38, 24, 20, 12, 8, 10, 12, 14, 24]],
+      ['Inscripciones', detalle, [16, 12, 38, 24, 30, 12, 12, 13]]];
+    hojas.forEach(([titulo, filas, anchos]) => {
+      const hoja = XLSX.utils.aoa_to_sheet(filas);
+      hoja['!cols'] = anchos.map((wch) => ({ wch }));
+      XLSX.utils.book_append_sheet(libro, hoja, titulo);
+    });
+    XLSX.writeFile(libro, `${nombre}.xlsx`);
+    return `${nombre}.xlsx`;
+  }
+
+  // Respaldo sin librería: CSV (se abre en Excel)
+  const filas = [...resumen, [], ...porCurso, [], ...detalle];
+  const csv = '\ufeff' + filas.map((f) => f.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `${nombre}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  return `${nombre}.csv`;
+}
+
+/* =========================================================
+   Acciones (clic)
+   ========================================================= */
+const ACCIONES = {
+  ir: ({ p }) => ir(p),
+  salir() {
+    estado.usuario = null;
+    estado.catalogo = { texto: '', categoria: 'Todas', aplicado: false, seleccion: 'CUR-003' };
+    ir('login');
+  },
+  demo({ id }) {
+    estado.usuario = usuarioPorId(Number(id));
+    ir(INICIO[estado.usuario.rol]);
+  },
+  registro() {
+    abrirModal(() => {
+      const v = estado.modal.valores;
+      return `<h2>Crear cuenta</h2><p class="nota">Regístrate como estudiante o como instructor.</p>
+      ${errorModal()}
+      <form data-form="registro" novalidate style="margin-top:14px">
+        <div class="rejilla dos" style="margin-bottom:0">
+          <div class="campo"><label>Nombre</label><input type="text" name="nombre" value="${esc(v.nombre)}"></div>
+          <div class="campo"><label>Apellido</label><input type="text" name="apellido" value="${esc(v.apellido)}"></div>
+        </div>
+        <div class="campo"><label>Correo electrónico</label><input type="email" name="correo" value="${esc(v.correo)}"></div>
+        <div class="campo"><label>Contraseña (mínimo 8 caracteres)</label><input type="password" name="contrasena" value="${esc(v.contrasena)}"></div>
+        <div class="campo"><label>Rol</label><select name="rol" data-cambio="rol-registro">${opciones(['Estudiante', 'Instructor'], v.rol)}</select></div>
+        ${v.rol === 'Instructor' ? `<div class="campo"><label>Especialidad</label><input type="text" name="especialidad" value="${esc(v.especialidad)}"></div>
+          <div class="campo"><label>Títulos (PDF)</label><input type="file" accept=".pdf,application/pdf" multiple data-cambio="docs-registro">
+          ${estado.modal.documentos?.length ? `<small class="nota">${esc(estado.modal.documentos.join(', '))}</small>` : ''}</div>` : ''}
+        <div class="botones"><button class="btn" type="submit">Crear cuenta</button><button class="btn sec" type="button" data-accion="cerrar-modal">Cancelar</button></div>
+      </form>`;
+    }, { valores: { nombre: '', apellido: '', correo: '', contrasena: '', rol: 'Estudiante', especialidad: '' } });
+  },
+  'cerrar-modal': () => cerrarModal(),
+
+  /* --- Estudiante --- */
+  'seleccionar-curso'({ id }) {
+    estado.catalogo.seleccion = id;
+    render();
+  },
+  inscribirme({ id }) {
+    const u = estado.usuario;
+    const c = cursoPorCodigo(id);
+    if (c.estado !== 'Publicado' || instructorDe(c).verificacion !== 'Validado') return aviso('Este curso no está disponible.', 'error');
+    if (c.inicio <= HOY) return aviso('El curso ya inició; no admite nuevas inscripciones.', 'error');
+    const ya = BD.inscripciones.find((i) => i.estudianteId === u.id && i.cursoId === c.codigo && ACTIVAS.includes(i.estado));
+    if (ya) return aviso(`Ya tienes una inscripción en este curso (${ya.codigo}). No se permiten inscripciones duplicadas.`, 'error');
+    // Ver Cupo: la inscripción solo se registra si queda cupo (control de sobreinscripción)
+    if (libres(c) <= 0) return aviso('Curso lleno: no quedan cupos disponibles.', 'error');
+    const codigo = siguiente(BD.inscripciones, `INS-${HOY.slice(0, 4)}-`, 4);
+    BD.inscripciones.push({ codigo, estudianteId: u.id, cursoId: c.codigo, fecha: HOY, estado: 'Pendiente', resultado: null, progreso: 0 });
+    c.ocupados += 1; // el cupo queda reservado
+    estado.pago.inscripcionId = codigo;
+    ir('e-pago');
+    aviso(`Inscripción ${codigo} registrada. Tu cupo queda reservado hasta completar el pago.`, 'exito');
+  },
+  'ir-pagar'({ id }) {
+    estado.pago.inscripcionId = id;
+    ir('e-pago');
+  },
+  pagar() {
+    const ins = inscripcionPorCodigo(estado.pago.inscripcionId);
+    const c = cursoPorCodigo(ins.cursoId);
+    const pago = { codigo: siguiente(BD.pagos, `PAG-${HOY.slice(0, 4)}-`, 4), inscripcionId: ins.codigo, fecha: HOY,
+      metodo: estado.pago.metodo, monto: c.precio, estado: 'Aprobado' };
+    // Validar Pago: el comprobante solo se genera con pago aprobado
+    BD.pagos.push(pago);
+    ins.estado = 'Confirmada';
+    notificar(estado.usuario, `Comprobante ${pago.codigo} por ${bs(pago.monto)}.`);
+    abrirModal(modalComprobante(pago), { recien: true });
+  },
+  'simular-rechazo'() {
+    const ins = inscripcionPorCodigo(estado.pago.inscripcionId);
+    BD.pagos.push({ codigo: siguiente(BD.pagos, `PAG-${HOY.slice(0, 4)}-`, 4), inscripcionId: ins.codigo, fecha: HOY,
+      metodo: estado.pago.metodo, monto: cursoPorCodigo(ins.cursoId).precio, estado: 'Rechazado' });
+    aviso('La pasarela rechazó el pago. No se generó comprobante y la inscripción sigue pendiente.', 'error');
+    render();
+  },
+  comprobante({ id }) {
+    abrirModal(modalComprobante(BD.pagos.find((p) => p.codigo === id)));
+  },
+  cancelar({ id }) {
+    const ins = inscripcionPorCodigo(id);
+    const c = cursoPorCodigo(ins.cursoId);
+    if (c.inicio <= HOY) return aviso('El curso ya inició; no se puede cancelar la inscripción.', 'error');
+    abrirModal(() => `<h2>Cancelar inscripción</h2>
+      <p>¿Cancelar <strong>${ins.codigo}</strong> de «${esc(c.titulo)}»? El cupo quedará libre para otro estudiante.</p>
+      ${ins.estado === 'Confirmada' ? '<p class="nota">Como ya pagaste, después podrás solicitar el reembolso en «Mis pagos».</p>' : ''}
+      <div class="botones"><button class="btn peligro" data-accion="confirmar-cancelacion" data-id="${id}">Sí, cancelar</button>
+        <button class="btn sec" data-accion="cerrar-modal">Volver</button></div>`);
+  },
+  'confirmar-cancelacion'({ id }) {
+    const ins = inscripcionPorCodigo(id);
+    ins.estado = 'Cancelada';
+    cursoPorCodigo(ins.cursoId).ocupados -= 1; // Liberar Cupo
+    estado.modal = null;
+    aviso('Inscripción cancelada. El cupo quedó libre.', 'exito');
+    render();
+  },
+  reembolso({ id }) {
+    const p = BD.pagos.find((x) => x.codigo === id);
+    const ins = inscripcionPorCodigo(p.inscripcionId);
+    // Verificar Estado del Pago: solo procede si la inscripción fue cancelada
+    if (ins.estado !== 'Cancelada') return aviso('No procede: la inscripción sigue activa. Cancélala primero en «Mis cursos».', 'error');
+    p.estado = 'Reembolsado';
+    notificar(estado.usuario, `Reembolso de ${bs(p.monto)} aprobado.`);
+    aviso(`Reembolso de ${bs(p.monto)} aprobado. Te avisamos por correo.`, 'exito');
+    render();
+  },
+
+  /* --- Instructor --- */
+  'nuevo-curso'() {
+    estado.cursoForm = { ...CURSO_INICIAL };
+    ir('i-crear');
+  },
+  'cancelar-curso'() {
+    estado.cursoForm = { ...CURSO_INICIAL };
+    ir('i-cursos');
+  },
+  'editar-curso'({ id }) {
+    const c = cursoPorCodigo(id);
+    estado.cursoForm = { titulo: c.titulo, descripcion: c.descripcion, categoria: c.categoria, precio: String(c.precio),
+      horas: String(c.horas), cupo: String(c.cupo), inicio: c.inicio, fin: c.fin,
+      contenido: c.temario.map((t, i) => `Tema ${i + 1}: ${t}`).join('\n'), editando: c.codigo };
+    ir('i-crear');
+  },
+  'eliminar-curso'({ id }) {
+    const c = cursoPorCodigo(id);
+    if (c.ocupados > 0) return aviso('Solo se pueden eliminar cursos sin inscritos.', 'error');
+    abrirModal(() => `<h2>Eliminar curso</h2><p>¿Eliminar <strong>${c.codigo} · ${esc(c.titulo)}</strong>? Esta acción no se puede deshacer.</p>
+      <div class="botones"><button class="btn peligro" data-accion="confirmar-eliminar" data-id="${id}">Eliminar</button>
+        <button class="btn sec" data-accion="cerrar-modal">Volver</button></div>`);
+  },
+  'confirmar-eliminar'({ id }) {
+    BD.cursos = BD.cursos.filter((c) => c.codigo !== id);
+    estado.modal = null;
+    aviso(`Curso ${id} eliminado.`);
+    render();
+  },
+  corregir({ id }) {
+    estado.corregir.cursoId = id;
+    ir('i-corregir');
+  },
+  'ver-inscritos'({ id }) {
+    estado.inscritos.cursoId = id;
+    ir('i-inscritos');
+  },
+  'descargar-lista'() {
+    const c = cursoPorCodigo(estado.inscritos.cursoId);
+    const filas = [['Estudiante', 'Correo', 'Inscripción', 'Resultado', 'Progreso (%)'],
+      ...BD.inscripciones.filter((i) => i.cursoId === c.codigo && i.estado !== 'Cancelada').map((i) => {
+        const e = usuarioPorId(i.estudianteId);
+        return [nombreDe(e), e.correo, i.estado, i.resultado || '', i.progreso];
+      })];
+    const csv = '﻿' + filas.map((f) => f.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `inscritos_${c.codigo}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    aviso(`Lista de ${c.codigo} descargada.`, 'exito');
+  },
+  entregar() {
+    const c = cursoPorCodigo(estado.inscritos.cursoId);
+    const n = BD.inscripciones.filter((i) => i.cursoId === c.codigo && i.estado === 'Confirmada' && i.resultado === 'Aprobado').length;
+    abrirModal(() => `<div class="exito-icono">${ic('premio')}</div><h2>Entregar certificados</h2>
+      <p>Se enviarán <strong>${n}</strong> certificado(s) a los aprobados y «${esc(c.titulo)}» quedará como <strong>Completo</strong>.</p>
+      <div class="botones"><button class="btn" data-accion="confirmar-entrega">Entregar y cerrar curso</button>
+        <button class="btn sec" data-accion="cerrar-modal">Volver</button></div>`);
+  },
+  'confirmar-entrega'() {
+    const c = cursoPorCodigo(estado.inscritos.cursoId);
+    const aprobados = BD.inscripciones.filter((i) => i.cursoId === c.codigo && i.estado === 'Confirmada' && i.resultado === 'Aprobado');
+    aprobados.forEach((i) => notificar(usuarioPorId(i.estudianteId), `Certificado del curso ${c.titulo}.`));
+    c.estado = 'Completo';
+    c.certificados = aprobados.length;
+    estado.modal = null;
+    aviso(aprobados.length ? `Se enviaron ${aprobados.length} certificados y el curso quedó completo.` : 'El curso se cerró sin certificados (no hay aprobados).', 'exito');
+    render();
+  },
+
+  /* --- Administrador --- */
+  'ver-solicitud'({ id }) {
+    estado.verificar.seleccion = Number(id);
+    estado.verificar.motivo = '';
+    estado.errores = {};
+    render();
+  },
+  'abrir-doc': ({ nombre }) => aviso(`Abriendo ${nombre} (simulado).`),
+  validar({ id }) {
+    const u = usuarioPorId(Number(id));
+    u.verificacion = 'Validado';
+    notificar(u, 'Tu cuenta de instructor fue validada.');
+    estado.verificar.motivo = '';
+    estado.errores = {};
+    aviso(`Instructor validado: ${nombreDe(u)}. Ya puede crear cursos.`, 'exito');
+    render();
+  },
+  rechazar({ id }) {
+    const motivo = estado.verificar.motivo.trim();
+    if (!motivo) return mostrarError('verificar', 'Escribe el motivo del rechazo; es obligatorio.');
+    const u = usuarioPorId(Number(id));
+    u.verificacion = 'Rechazado';
+    u.motivoRechazo = motivo;
+    notificar(u, `Solicitud rechazada: ${motivo}`);
+    estado.verificar.motivo = '';
+    estado.errores = {};
+    aviso(`Solicitud rechazada. Se envió el motivo a ${u.correo}.`);
+    render();
+  }
+};
+
+/* =========================================================
+   Cambios en campos
+   ========================================================= */
+const CAMBIOS = {
+  foto(el) {
+    const archivo = el.files[0];
+    if (!archivo) return;
+    if (!/\.(jpe?g|png)$/i.test(archivo.name)) {
+      el.value = '';
+      return mostrarError('perfil', 'Formato no válido: la fotografía debe ser JPG o PNG.');
+    }
+    const lector = new FileReader();
+    lector.onload = () => {
+      estado.fotoPendiente = { nombre: archivo.name, datos: lector.result };
+      estado.errores = {};
+      render();
+    };
+    lector.readAsDataURL(archivo);
+  },
+  metodo(el) {
+    estado.pago.metodo = el.value;
+    render();
+  },
+  'curso-inscritos'(el) {
+    estado.inscritos.cursoId = el.value;
+    render();
+  },
+  'rol-registro'(el) {
+    estado.modal.valores = { ...estado.modal.valores, ...Object.fromEntries(new FormData(el.closest('form'))) };
+    render();
+  },
+  'docs-registro'(el) {
+    const pdfs = [...el.files].filter((f) => /\.pdf$/i.test(f.name)).map((f) => f.name);
+    if (pdfs.length !== el.files.length) aviso('Solo se aceptan títulos en PDF.', 'error');
+    estado.modal.documentos = pdfs;
+  }
+};
+const ENTRADAS = {
+  motivo(el) {
+    estado.verificar.motivo = el.value;
+  }
+};
+
+/* =========================================================
+   Delegación de eventos
+   ========================================================= */
+document.addEventListener('click', (e) => {
+  if (e.target.hasAttribute && e.target.hasAttribute('data-fondo-modal')) return cerrarModal();
+  const el = e.target.closest('[data-accion]');
+  if (!el) return;
+  if (el.tagName === 'A' || el.tagName === 'BUTTON') e.preventDefault();
+  const accion = ACCIONES[el.dataset.accion];
+  if (accion) accion(el.dataset, el);
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const manejador = FORMULARIOS[e.target.dataset.form];
+  if (manejador) manejador(Object.fromEntries(new FormData(e.target)), e.target);
+});
+document.addEventListener('change', (e) => {
+  const el = e.target.closest('[data-cambio]');
+  if (el && CAMBIOS[el.dataset.cambio]) CAMBIOS[el.dataset.cambio](el);
+});
+document.addEventListener('input', (e) => {
+  const el = e.target.closest('[data-entrada]');
+  if (el && ENTRADAS[el.dataset.entrada]) ENTRADAS[el.dataset.entrada](el);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && estado.modal) cerrarModal();
+});
+
+render();
+
+  </script>
+</body>
+</html>
